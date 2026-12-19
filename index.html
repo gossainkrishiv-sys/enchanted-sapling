@@ -1,1492 +1,1855 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Enchanted Sapling: handcrafted macramé pieces for your home, ready-made or custom-knotted for you.">
+    <meta name="theme-color" content="#050605">
     <title>Enchanted Sapling</title>
+    <link rel="icon" href="logo.jpeg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <script>
+        /* Apply the saved theme before first paint to avoid a flash */
+        (function () {
+            var t = 'light';
+            try { t = localStorage.getItem('es_theme') || 'light'; } catch (e) {}
+            document.documentElement.dataset.theme = t;
+            document.documentElement.classList.add('js');
+        })();
+    </script>
 
     <style>
-        :root {
-            --primary-green: #2a4b36;
-            --secondary-green: #3a6349;
-            --accent-gold: #c6a26d;
-            --bg-cream: #000000;
-            --bg-white: #000000;
-            --text-dark: #f5f5f5;
-            --text-light: #b8b8b8;
-            --border-color: #242424;
-            --font-heading: 'Playfair Display', serif;
-            --font-body: 'Lato', sans-serif;
-            --shadow-soft: 0 8px 25px rgba(42, 75, 54, 0.06);
+        /* ==========================================================
+           TOKENS: dark is the default, light overrides below
+           ========================================================== */
+        :root[data-theme="dark"] {
+            --ink: #050605;
+            --surface: #0a0c0a;
+            --card-top: #121613;
+            --card-bot: #0b0d0b;
+            --solid: #101410;
+            --heading: #f3ecdf;
+            --body: #cfcabd;
+            --muted: #8e8a7e;
+            --gold: #c6a26d;
+            --line: rgba(243, 236, 223, 0.08);
+            --line-strong: rgba(198, 162, 109, 0.26);
+            --field: #0b0d0b;
+            --field-border: rgba(243, 236, 223, 0.14);
+            --placeholder: #6f6c63;
+            --glow: rgba(42, 75, 54, 0.3);
+            --error: #e7a28b;
+            --track: #151a16;
+            --shadow: rgba(0, 0, 0, 0.9);
+            --veil: rgba(0, 0, 0, 0.62);
+            --forest: #2a4b36;
+            --font-heading: 'Playfair Display', Georgia, serif;
+            --font-body: 'Lato', system-ui, sans-serif;
+            --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root, :root[data-theme="light"] {
+            --ink: #f6f1e7;
+            --surface: #efe9dc;
+            --card-top: #fffdf8;
+            --card-bot: #fbf8f1;
+            --solid: #fffdf8;
+            --heading: #1d2a21;
+            --body: #3d4539;
+            --muted: #6b6759;
+            --gold: #8a6a36;
+            --line: rgba(29, 42, 33, 0.1);
+            --line-strong: rgba(138, 106, 54, 0.4);
+            --field: #fffdf8;
+            --field-border: rgba(29, 42, 33, 0.2);
+            --placeholder: #9a9583;
+            --glow: rgba(42, 75, 54, 0.13);
+            --error: #b4533a;
+            --track: #e2d9c4;
+            --shadow: rgba(70, 56, 30, 0.28);
+            --veil: rgba(20, 18, 12, 0.5);
         }
 
+        /* ==========================================================
+           BASE
+           ========================================================== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
+            background: var(--ink);
+            color: var(--body);
             font-family: var(--font-body);
-            background-color: var(--bg-cream);
-            color: var(--text-dark);
-            line-height: 1.7;
+            line-height: 1.65;
             overflow-x: hidden;
-            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+        }
+        img { max-width: 100%; display: block; }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; color: inherit; }
+        ul { list-style: none; }
+        section { scroll-margin-top: 80px; }
+        [hidden] { display: none !important; }
+        :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; overflow: hidden;
+            clip: rect(0 0 0 0); white-space: nowrap;
         }
 
-        a {
-            text-decoration: none;
-            color: inherit;
+        /* Briefly animate colours when the theme changes */
+        .theme-anim, .theme-anim * {
+            transition: background-color 0.6s, color 0.6s, border-color 0.6s !important;
         }
 
-        ul {
-            list-style: none;
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: none; }
+        }
+        @keyframes shimmer {
+            from { background-position: 150% 0; }
+            to   { background-position: -150% 0; }
+        }
+        @keyframes confirm {
+            0%   { transform: scale(1); }
+            35%  { transform: scale(1.07); }
+            100% { transform: scale(1); }
+        }
+        @keyframes dialogIn {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to   { opacity: 1; transform: none; }
+        }
+        @keyframes drawTick {
+            to { stroke-dashoffset: 0; }
         }
 
-        /* --- BOOT LOADER --- */
+        /* Scroll reveal: hides content only when JS is running */
+        .js [data-reveal] { opacity: 0; }
+        .js [data-reveal].is-visible {
+            opacity: 1;
+            animation: rise 0.8s var(--ease) backwards;
+            animation-delay: var(--d, 0ms);
+        }
+
+        /* ==========================================================
+           BOOT LOADER
+           ========================================================== */
         #boot-loader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: var(--bg-cream);
-            z-index: 9999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: opacity 0.4s ease-out;
+            position: fixed; inset: 0; z-index: 999; background: var(--ink);
+            display: grid; place-items: center;
+            transition: opacity 0.6s var(--ease), visibility 0.6s;
         }
-
-        .grow-container {
-            position: relative;
-            width: 100px;
-            height: 120px;
-            display: flex;
-            justify-content: center;
-            align-items: flex-end;
-        }
-
+        #boot-loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+        .grow-container { position: relative; width: 100px; height: 120px; display: flex; justify-content: center; align-items: flex-end; }
         .seed {
-            width: 12px;
-            height: 18px;
-            background-color: #6b4c3a;
-            border-radius: 50%;
-            position: absolute;
-            bottom: 10px;
+            width: 12px; height: 18px; background: #6b4c3a; border-radius: 50%;
+            position: absolute; bottom: 10px;
             animation: dropSeed 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
         }
-
         .plant {
-            font-size: 4rem;
-            color: var(--primary-green);
-            position: absolute;
-            bottom: 0;
-            transform-origin: bottom center;
-            opacity: 0;
-            transform: scale(0);
+            font-size: 4rem; color: var(--gold); position: absolute; bottom: 0;
+            transform-origin: bottom center; opacity: 0; transform: scale(0);
             animation: growPlant 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s forwards;
         }
-
         @keyframes dropSeed {
-            0% {
-                transform: translateY(-150px);
-                opacity: 1;
-            }
-
-            80% {
-                transform: translateY(0);
-                opacity: 1;
-            }
-
-            100% {
-                transform: translateY(0);
-                opacity: 0;
-            }
+            0%   { transform: translateY(-150px); opacity: 1; }
+            80%  { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(0); opacity: 0; }
         }
-
         @keyframes growPlant {
-            0% {
-                transform: scale(0);
-                opacity: 1;
-            }
-
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
+            0%   { transform: scale(0); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
         }
 
-        /* --- TOP BAR --- */
-        .top-bar {
-            background-color: var(--primary-green);
-            color: #fff;
-            font-size: 0.8rem;
-            display: flex;
-            justify-content: center;
-            gap: 50px;
-            padding: 10px 20px;
-            letter-spacing: 1.5px;
-            font-weight: 300;
-        }
-
-        /* --- NAV --- */
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 5%;
-            background-color: rgba(252, 251, 248, 0.95);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--border-color);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .logo-space {
-            font-family: var(--font-heading);
-            font-size: 2.2rem;
-            color: var(--accent-gold);
-            font-style: italic;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border: 1px solid var(--border-color);
-            padding: 8px 20px;
-            border-radius: 8px;
-            background: var(--bg-white);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
-        }
-
-        .logo-space span {
-            font-size: 0.8rem;
-            font-family: var(--font-body);
-            color: var(--accent-gold);
-            letter-spacing: 1px;
-        }
-
-        .logo-space img {
-            height: 40px;
-            width: 40px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 40px;
-            font-size: 0.95rem;
-            font-weight: 400;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .nav-links li a {
-            transition: color 0.3s;
-            color: var(--text-dark);
-        }
-
-        .nav-links li a:hover {
-            color: var(--accent-gold);
-        }
-
-        .nav-icons {
-            display: flex;
-            gap: 25px;
-            font-size: 1.2rem;
-            color: var(--text-dark);
-        }
-
-        .nav-icons i {
-            cursor: pointer;
-            transition: color 0.3s;
-        }
-
-        .nav-icons i:hover {
-            color: var(--accent-gold);
-        }
-
-        /* --- BUTTONS --- */
+        /* ==========================================================
+           BUTTONS & CONTROLS
+           ========================================================== */
         .btn {
-            padding: 14px 35px;
-            border-radius: 40px;
-            font-size: 0.9rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            border: none;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 14px 26px; border-radius: 999px; border: 1px solid transparent;
+            font-family: var(--font-body); font-size: 0.78rem; font-weight: 700;
+            letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer;
+            transition: transform 0.45s var(--ease), background 0.35s, color 0.35s,
+                        border-color 0.35s, box-shadow 0.45s;
         }
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.75; cursor: progress; }
+        .btn .fa-arrow-right, .btn .fa-whatsapp { transition: transform 0.4s var(--ease); }
+        .btn:hover .fa-arrow-right { transform: translateX(4px); }
+        .btn.is-sending { animation: confirm 0.6s var(--ease); }
 
         .btn-primary {
-            background-color: var(--primary-green);
-            color: #fff;
-            border: 1px solid var(--primary-green);
+            background: linear-gradient(135deg, #34603f 0%, #22402c 100%);
+            color: #f6f1e7; border-color: rgba(198, 162, 109, 0.3);
+            box-shadow: 0 12px 28px -14px rgba(42, 75, 54, 0.9);
         }
-
         .btn-primary:hover {
-            background-color: var(--secondary-green);
-            box-shadow: 0 5px 15px rgba(42, 75, 54, 0.2);
-            transform: translateY(-2px);
+            background: linear-gradient(135deg, #3f7150, #2a4b36);
+            box-shadow: 0 18px 34px -14px rgba(63, 113, 80, 0.95);
+        }
+        .btn-outline { background: transparent; color: var(--gold); border-color: var(--line-strong); }
+        .btn-outline:hover { background: var(--gold); color: #0a0a0a; border-color: var(--gold); }
+        .btn-ghost { background: transparent; color: var(--heading); border-color: var(--line-strong); }
+        .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+        .btn-card { padding: 10px 14px; font-size: 0.68rem; letter-spacing: 1.1px; position: relative; }
+        .btn-block { width: 100%; }
+
+        /* Order button: label swaps to a drawn checkmark on add */
+        .tick {
+            width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6;
+            stroke-linecap: round; stroke-linejoin: round;
+        }
+        /* Add flow: loading ring, then the tick draws itself */
+        .tick path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+        .btn-spin, .btn-done { display: none; }
+        .btn-done { align-items: center; gap: 8px; }
+        .btn.is-loading .btn-label { display: none; }
+        .btn.is-loading .btn-spin {
+            display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+            border: 2px solid currentColor; border-right-color: transparent;
+            animation: spinRing 0.6s linear infinite;
+        }
+        .btn.is-added .btn-label, .btn.is-added .btn-spin { display: none; }
+        .btn.is-added .btn-done { display: inline-flex; }
+        .btn.is-added .tick path { animation: drawTick 0.5s 0.1s var(--ease) forwards; }
+        .btn.is-added { background: var(--gold); color: #0a0a0a; border-color: var(--gold); animation: confirm 0.5s var(--ease); }
+        @keyframes spinRing { to { transform: rotate(360deg); } }
+
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+            background: transparent; border: 1px solid var(--line); color: var(--heading);
+            cursor: pointer; font-size: 0.95rem; transition: border-color 0.3s, color 0.3s, background 0.3s;
+        }
+        .icon-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+        .eyebrow {
+            display: inline-flex; align-items: center; gap: 12px; margin-bottom: 14px;
+            color: var(--gold); font-size: 0.74rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+        }
+        .eyebrow::before { content: ''; width: 26px; height: 1px; background: var(--gold); }
+        .section-title {
+            font-family: var(--font-heading); font-weight: 400; color: var(--heading);
+            font-size: clamp(1.9rem, 3.6vw, 2.9rem); line-height: 1.12;
+        }
+        .section-title em { color: var(--gold); font-style: italic; }
+
+        .brand {
+            display: inline-flex; align-items: center; gap: 12px;
+            font-family: var(--font-heading); font-style: italic; color: var(--gold); font-size: 1.3rem;
+        }
+        .brand img {
+            width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line-strong);
+            transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease);
+        }
+        .brand:hover img {
+            transform: rotate(-14deg) scale(1.1);
+            box-shadow: 0 0 0 4px var(--line-strong), 0 10px 24px -8px var(--gold);
+        }
+        .brand.is-spinning img { animation: logoSpin 0.55s var(--ease) forwards; }
+        @keyframes logoSpin { to { transform: rotate(360deg) scale(1.1); } }
+
+        /* Top bar dissolves into the page while scrolling; it returns on hover */
+        .site-header {
+            transition: background 0.6s var(--ease), border-color 0.6s var(--ease), backdrop-filter 0.6s var(--ease),
+                        opacity 0.5s var(--ease), transform 0.6s var(--ease);
+        }
+        .site-header.is-gone { opacity: 0; transform: translateY(-100%); pointer-events: none; }
+        .site-header .topnav { transition: opacity 0.6s var(--ease); }
+        .site-header.is-dissolved { background: transparent; border-bottom-color: transparent; backdrop-filter: none; }
+        .site-header.is-dissolved .topnav { opacity: 0.3; }
+        .site-header.is-dissolved:hover,
+        .site-header.is-dissolved:focus-within {
+            background: color-mix(in srgb, var(--ink) 84%, transparent);
+            border-bottom-color: var(--line);
+            backdrop-filter: blur(14px) saturate(120%);
+        }
+        .site-header.is-dissolved:hover .topnav,
+        .site-header.is-dissolved:focus-within .topnav { opacity: 1; }
+
+        /* ==========================================================
+           HEADER / NAV
+           ========================================================== */
+        .site-header {
+            position: sticky; top: 0; z-index: 100;
+            background: color-mix(in srgb, var(--ink) 84%, transparent);
+            backdrop-filter: blur(14px) saturate(120%);
+            border-bottom: 1px solid var(--line);
+        }
+        .topnav {
+            display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+            gap: 24px; padding: 14px 5%;
+        }
+        .nav-links { display: flex; gap: 36px; align-items: center; font-size: 0.78rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+        .nav-links li { white-space: nowrap; }
+        .nav-links a, .nav-btn {
+            position: relative; background: none; border: 0; cursor: pointer;
+            color: var(--heading); padding: 6px 0; transition: color 0.3s;
+            font-size: inherit; font-weight: inherit; letter-spacing: inherit; text-transform: inherit;
+        }
+        .nav-links a::after, .nav-btn::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+            background: var(--gold); transform: scaleX(0); transform-origin: left;
+            transition: transform 0.45s var(--ease);
+        }
+        .nav-links a:hover, .nav-btn:hover { color: var(--gold); }
+        .nav-links a:hover::after, .nav-btn:hover::after { transform: scaleX(1); }
+        .nav-icons { display: flex; gap: 10px; align-items: center; justify-content: flex-end; }
+
+        /* Theme switch: a sliding pill with sun and moon */
+        .theme-switch {
+            position: relative; width: 66px; height: 32px; padding: 0; cursor: pointer;
+            border-radius: 999px; border: 1px solid var(--line-strong); background: var(--track);
+            transition: background 0.5s, border-color 0.5s;
+        }
+        .ts-knob {
+            position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+            background: var(--gold); color: #0a0a0a; display: grid; place-items: center;
+            font-size: 0.7rem; transition: transform 0.55s var(--ease), background 0.5s;
+        }
+        .ts-knob i { grid-area: 1 / 1; transition: opacity 0.35s, transform 0.55s var(--ease); }
+        .ts-knob .fa-sun { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+        .ts-knob .fa-moon { opacity: 1; }
+        :root[data-theme="light"] .ts-knob { transform: translateX(0); }
+        :root[data-theme="light"] .ts-knob .fa-sun { opacity: 1; transform: none; }
+        :root[data-theme="light"] .ts-knob .fa-moon { opacity: 0; transform: rotate(90deg) scale(0.4); }
+        :root:not([data-theme="light"]) .ts-knob { transform: translateX(34px); }
+
+        /* Ink spread: the new theme grows out from the switch */
+        ::view-transition-old(root),
+        ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+        .ink {
+            position: fixed; inset: 0; z-index: 500; pointer-events: none;
+        }
+        .theme-switch:hover { border-color: var(--gold); }
+        .theme-label {
+            min-width: 36px; font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px;
+            text-transform: uppercase; color: var(--muted);
         }
 
-        .btn-outline {
-            background-color: transparent;
-            color: var(--primary-green);
-            border: 1px solid var(--primary-green);
+        /* Search: a pill that expands in place from the icon */
+        .search-pill {
+            position: relative; display: flex; align-items: center; width: 40px; height: 40px;
+            border-radius: 999px; border: 1px solid var(--line-strong); background: var(--solid);
+            overflow: hidden; transition: width 0.6s var(--ease), box-shadow 0.5s var(--ease);
         }
-
-        .btn-outline:hover {
-            background-color: var(--primary-green);
-            color: #fff;
+        .search-pill.is-open { width: min(330px, 52vw); box-shadow: 0 14px 30px -14px var(--shadow); }
+        .search-btn {
+            flex: 0 0 38px; height: 38px; border: 0; background: none; cursor: pointer;
+            color: var(--heading); display: grid; place-items: center; font-size: 0.95rem;
         }
-
-        /* --- HERO --- */
-        .hero {
-            display: flex;
-            align-items: center;
-            padding: 100px 5%;
-            min-height: 80vh;
+        .search-pill input {
+            flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent;
+            color: var(--heading); font-family: var(--font-body); font-size: 0.95rem; padding: 0 4px;
+            opacity: 0; transition: opacity 0.3s;
         }
-
-        .hero-content {
-            flex: 1;
-            padding-right: 60px;
+        .search-pill input::-webkit-search-cancel-button { display: none; }
+        .search-pill input::placeholder { color: var(--placeholder); }
+        .search-pill.is-open input { opacity: 1; transition-delay: 0.25s; }
+        .search-x {
+            flex: 0 0 34px; height: 34px; margin-right: 2px; border: 0; background: none;
+            color: var(--muted); cursor: pointer; opacity: 0; transition: opacity 0.3s;
         }
+        .search-pill.is-open .search-x { opacity: 1; transition-delay: 0.25s; }
+        .search-x:hover, .search-btn:hover { color: var(--gold); }
 
-        .subtitle {
-            color: var(--accent-gold);
-            font-size: 0.9rem;
-            font-weight: 700;
-            letter-spacing: 3px;
-            margin-bottom: 25px;
-            display: inline-block;
-            text-transform: uppercase;
+        /* Results: curved panel dropping below the header */
+        .search-results {
+            background: var(--surface); border-bottom: 1px solid var(--line);
+            border-radius: 0 0 28px 28px; padding: 0 5% 22px;
+            box-shadow: 0 30px 40px -30px var(--shadow);
+            animation: panelDrop 0.5s var(--ease);
         }
-
-        .hero h1 {
-            font-family: var(--font-heading);
-            font-size: 5rem;
-            color: var(--primary-green);
-            line-height: 1.1;
-            margin-bottom: 25px;
-            font-weight: 400;
+        @keyframes panelDrop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+        .search-results-inner { max-width: 1280px; margin: 0 auto; }
+        .search-results .search-count { padding: 16px 0 12px; color: var(--muted); font-size: 0.9rem; }
+        .search-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+        .result {
+            display: flex; flex-direction: column; gap: 8px; padding: 10px;
+            background: var(--card-top); border: 1px solid var(--line); border-radius: 16px;
+            animation: rise 0.5s var(--ease) backwards;
         }
+        .result-thumb { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 12px; background: var(--card-bot); }
+        .result-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .result h3 { font-family: var(--font-heading); font-weight: 400; font-size: 1.05rem; color: var(--heading); padding: 0 4px; }
+        .result-actions { display: flex; gap: 6px; margin-top: auto; }
+        .result-actions .btn { flex: 1; padding: 9px 6px; font-size: 0.62rem; letter-spacing: 0.6px; }
+        .search-results .search-empty { padding: 14px 0; color: var(--muted); font-size: 0.92rem; }
+        .search-results .search-empty a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 
-        .hero h1 i {
-            font-style: italic;
-            color: var(--accent-gold);
+        .search-bar { background: var(--surface); border-bottom: 1px solid var(--line); padding: 0 5%; }
+        .search-inner {
+            max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 14px;
+            padding: 14px 0; color: var(--gold);
         }
-
-        .hero p {
-            color: var(--text-light);
-            margin-bottom: 45px;
-            font-size: 1.15rem;
-            max-width: 500px;
+        .search-inner input {
+            flex: 1; background: transparent; border: 0; outline: none;
+            border-bottom: 1px solid var(--line-strong); color: var(--heading);
+            font-family: var(--font-body); font-size: 1.05rem; padding: 8px 2px; transition: border-color 0.3s;
         }
+        .search-inner input:focus { border-bottom-color: var(--gold); }
+        .search-inner input::placeholder { color: var(--placeholder); }
+        .search-count, .search-empty { max-width: 1280px; margin: 0 auto; padding-bottom: 12px; color: var(--muted); font-size: 0.9rem; }
+        .search-empty a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 
-        .hero-buttons {
-            display: flex;
-            gap: 20px;
-        }
-
-        .hero-image-placeholder {
-            flex: 1;
-            height: 550px;
-            background: linear-gradient(135deg, #111111 0%, #050505 100%);
-            border-radius: 20px 100px 20px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-light);
-            font-style: italic;
-            box-shadow: var(--shadow-soft);
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-        }
-
-        .hero-image-placeholder img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 20px 100px 20px 20px;
-        }
-
-        /* --- FEATURES BAR --- */
-        .features {
-            display: flex;
-            justify-content: center;
-            gap: 80px;
-            padding: 60px 5%;
-            border-top: 1px solid var(--border-color);
-            border-bottom: 1px solid var(--border-color);
-            background-color: var(--bg-white);
-        }
-
-        .feature-item {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .feature-item i {
-            font-size: 1.8rem;
-            color: var(--accent-gold);
-        }
-
-        .feature-item h4 {
-            font-size: 0.9rem;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: var(--text-dark);
-            margin-bottom: 4px;
-        }
-
-        .feature-item p {
-            font-size: 0.85rem;
-            color: var(--text-light);
-        }
-
-        /* --- ABOUT --- */
-        .about-section {
-            padding: 100px 5%;
-            display: flex;
-            align-items: center;
-            gap: 60px;
-            background-color: var(--bg-cream);
-        }
-
-        .about-image {
-            flex: 1;
-            height: 450px;
-            background-color: #f0ebe1;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-light);
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-        }
-
-        .about-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 10px;
-        }
-
-        .about-text {
-            flex: 1;
-        }
-
-        .about-text h2 {
-            font-family: var(--font-heading);
-            font-size: 3rem;
-            color: var(--primary-green);
-            margin-bottom: 20px;
-            font-weight: 400;
-        }
-
-        .about-text p {
-            color: var(--text-light);
-            font-size: 1.1rem;
-            margin-bottom: 20px;
-        }
-
-        /* --- FEATURED COLLECTION --- */
+        /* ==========================================================
+           FEATURED COLLECTION (compact, products first)
+           ========================================================== */
         .featured-section {
-            padding: 100px 5% 0;
-            background: linear-gradient(
-                to bottom,
-                #000000 0%,
-                #000000 68%,
-                #102016 86%,
-                #1b3a28 100%
-            );
+            padding: 48px 5% 56px;
+            background: radial-gradient(ellipse 80% 60% at 50% 0%, var(--glow), transparent 70%), var(--ink);
         }
-
         .section-header {
-            text-align: center;
-            margin-bottom: 60px;
+            max-width: 1280px; margin: 0 auto 26px;
+            display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap;
         }
+        .section-header.center { flex-direction: column; align-items: center; text-align: center; margin-bottom: 40px; }
+        .section-header.center .eyebrow { justify-content: center; }
+        .section-note { max-width: 320px; color: var(--muted); font-size: 0.92rem; }
 
-        .section-header h2 {
-            font-family: var(--font-heading);
-            font-size: 3rem;
-            color: var(--primary-green);
-            font-weight: 400;
-        }
-
-        .section-header p {
-            color: var(--accent-gold);
-            font-size: 1rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-
+        /* Single compact row on desktop, swipeable row on smaller screens */
         .product-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 40px;
+            max-width: 1280px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px;
         }
 
-        /* --- PRODUCT CARD with CAROUSEL --- */
         .product-card {
-            background: var(--bg-white);
-            border-radius: 12px;
-            text-align: center;
-            border: 1px solid transparent;
-            transition: all 0.4s ease;
-            cursor: pointer;
-            overflow: hidden;
-            position: relative;
+            position: relative; display: flex; flex-direction: column;
+            background: linear-gradient(180deg, var(--card-top) 0%, var(--card-bot) 100%);
+            border: 1px solid var(--line); border-radius: 18px; overflow: hidden; cursor: pointer;
+            transition: transform 0.7s var(--ease), border-color 0.5s, box-shadow 0.7s;
         }
-
         .product-card:hover {
-            transform: translateY(-12px);
-            box-shadow: var(--shadow-soft);
-            border: 1px solid var(--border-color);
+            transform: translateY(-5px); border-color: var(--line-strong);
+            box-shadow: 0 26px 50px -28px var(--shadow);
         }
+        .product-card:hover .slide.is-active img { transform: scale(1.04); }
 
-        /* Carousel wrapper inside card */
-        .card-carousel {
-            position: relative;
-            width: 100%;
-            height: 250px;
-            overflow: hidden;
-            background-color: #f9f8f4;
-        }
-
-        .card-carousel .carousel-slide {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            transition: opacity 0.8s ease-in-out;
-        }
-
-        .card-carousel .carousel-slide.active {
-            opacity: 1;
-        }
-
-        .card-carousel .carousel-slide img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .card-carousel .carousel-slide .placeholder-label {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-light);
-            font-style: italic;
-            font-size: 0.9rem;
-            background: #111111;
-        }
-
-        /* Dot indicators */
-        .carousel-dots {
-            position: absolute;
-            bottom: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 6px;
-            z-index: 5;
-        }
-
-        .carousel-dots span {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.35);
-            transition: background 0.3s;
-        }
-
-        .carousel-dots span.active {
-            background: var(--accent-gold);
-        }
-
-        /* Card body below image */
-        .card-body {
-            padding: 20px 25px 25px;
-        }
-
+        .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
         .product-title {
-            font-family: var(--font-heading);
-            font-size: 1.4rem;
-            color: #d7eadb;
-            margin-bottom: 12px;
-            font-weight: 400;
+            font-family: var(--font-heading); font-weight: 400; color: var(--heading);
+            font-size: 1.2rem; line-height: 1.2;
         }
-
-        /* Order-this button on card */
-        .btn-card-order {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 22px;
-            border-radius: 30px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            background-color: var(--primary-green);
-            color: #fff;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s;
+        .product-desc {
+            color: var(--muted); font-size: 0.86rem; line-height: 1.55;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
         }
+        .card-foot { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .price { color: var(--gold); font-weight: 700; font-size: 0.95rem; }
+        .card-actions { display: flex; gap: 6px; margin-left: auto; }
 
-        .btn-card-order:hover {
-            background-color: var(--secondary-green);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 12px rgba(42,75,54,0.2);
+        /* Media stage: active photo in front, the others dimmed behind it */
+        .media {
+            position: relative; overflow: hidden; aspect-ratio: 4 / 4.3;
+            background: var(--card-bot);
         }
-
-        /* --- CONTACT FORM --- */
-        .contact-section {
-            padding: 100px 5%;
-            background: linear-gradient(
-                to bottom,
-                #1b3a28 0%,
-                #254c35 18%,
-                var(--primary-green) 45%,
-                var(--primary-green) 100%
-            );
-            color: #fff;
-            text-align: center;
-            margin-top: 0;
+        .media::before {
+            content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+            background: linear-gradient(110deg, transparent 30%, rgba(128, 118, 96, 0.14) 50%, transparent 70%) var(--card-bot);
+            background-size: 250% 100%;
+            animation: shimmer 1.6s linear infinite;
+            transition: opacity 0.6s;
         }
+        .media.is-ready::before { opacity: 0; }
 
-        .contact-section h2 {
-            font-family: var(--font-heading);
-            font-size: 3rem;
-            margin-bottom: 15px;
-            font-weight: 400;
+        .slide {
+            position: absolute; top: 7%; bottom: 7%; left: 50%; width: 60%; margin-left: -30%;
+            border-radius: 14px; overflow: hidden; background: var(--card-top);
+            box-shadow: 0 18px 36px -18px var(--shadow);
+            pointer-events: none; cursor: pointer;
+            transform: translateX(var(--x, 0)) scale(var(--s, 1));
+            opacity: var(--op, 0);
+            filter: brightness(var(--b, 1)) saturate(var(--sat, 1));
+            transition: transform 0.9s var(--ease), opacity 0.8s var(--ease), filter 0.8s var(--ease);
         }
-
-        .contact-section p {
-            margin-bottom: 50px;
-            color: #e0b73a;
-            font-size: 1.1rem;
+        .slide.is-active, .slide.is-side { pointer-events: auto; }
+        .slide img {
+            width: 100%; height: 100%; object-fit: cover; opacity: 0;
+            transition: opacity 0.6s, transform 1.2s var(--ease);
         }
-
-        .custom-form {
-            max-width: 650px;
-            margin: 0 auto;
-            background: #000000;
-            padding: 50px;
-            border-radius: 15px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        .slide.is-loaded img { opacity: 1; }
+        .placeholder {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 8px;
+            background: var(--card-top); color: var(--muted); font-style: italic; font-size: 0.82rem;
         }
+        .placeholder i { color: var(--gold); opacity: 0.7; font-size: 1.3rem; }
 
-        .input-group {
-            margin-bottom: 25px;
-            text-align: left;
+        .ctrl {
+            position: absolute; top: 50%; z-index: 6; transform: translateY(-50%);
+            width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+            background: color-mix(in srgb, var(--ink) 60%, transparent); backdrop-filter: blur(6px);
+            border: 1px solid var(--line-strong); color: var(--heading); cursor: pointer;
+            opacity: 0; transition: opacity 0.4s, background 0.3s, color 0.3s, transform 0.3s var(--ease);
         }
+        .ctrl.prev { left: 8px; }
+        .ctrl.next { right: 8px; }
+        .media:hover .ctrl, .media:focus-within .ctrl { opacity: 1; }
+        .ctrl:hover { background: var(--gold); color: #0a0a0a; transform: translateY(-50%) scale(1.06); }
+        @media (hover: none) { .ctrl { opacity: 1; } }
 
-        .input-group label {
-            display: block;
-            margin-bottom: 10px;
-            color: #d7eadb;
-            font-size: 0.9rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+        .dots {
+            position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 6px; z-index: 6;
         }
-
-        .custom-form input,
-        .custom-form textarea {
-            width: 100%;
-            padding: 15px 20px;
-            border: 1px solid #e0e0e0;
-            border-radius: 8px;
-            font-family: var(--font-body);
-            font-size: 1rem;
-            background-color: #fafafa;
-            transition: border 0.3s, background 0.3s;
+        .dot {
+            width: 7px; height: 7px; border-radius: 99px; border: 0; padding: 0; cursor: pointer;
+            background: color-mix(in srgb, var(--heading) 40%, transparent);
+            transition: width 0.45s var(--ease), background 0.3s;
         }
+        .dot.is-active { width: 20px; background: var(--gold); }
 
-        .custom-form input:focus,
-        .custom-form textarea:focus {
-            outline: none;
-            border-color: var(--accent-gold);
-            background-color: #000000;
+        .chip-row {
+            max-width: 1280px; margin: 28px auto 0; padding-top: 20px; border-top: 1px solid var(--line);
+            display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
         }
-
-        .custom-form button {
-            width: 100%;
-            justify-content: center;
-            margin-top: 15px;
-            padding: 18px;
-            font-size: 1rem;
+        .recent-label { color: var(--muted); font-size: 0.74rem; letter-spacing: 2px; text-transform: uppercase; }
+        .recent-list { display: flex; gap: 10px; flex-wrap: wrap; }
+        .chip {
+            background: transparent; border: 1px solid var(--line-strong); color: var(--heading);
+            border-radius: 999px; padding: 8px 14px; font-size: 0.86rem; cursor: pointer;
+            transition: border-color 0.3s, color 0.3s;
         }
+        .chip:hover { border-color: var(--gold); color: var(--gold); }
 
-        /* Pre-fill notice */
-        #prefill-notice {
-            display: none;
-            background: #102515;
-            border: 1px solid #2f6b3d;
-            border-radius: 8px;
-            padding: 12px 18px;
-            margin-bottom: 20px;
-            color: #d7eadb;
-            font-size: 0.9rem;
-            text-align: left;
+        /* ==========================================================
+           DIALOGS
+           ========================================================== */
+        dialog {
+            margin: auto; border: 1px solid var(--line-strong); border-radius: 22px;
+            background: var(--surface); color: var(--body); padding: 0;
+            box-shadow: 0 40px 80px -20px var(--shadow);
+            max-height: calc(100vh - 32px); overflow: auto;
         }
+        dialog::backdrop { background: var(--veil); backdrop-filter: blur(6px); }
+        dialog[open] { animation: dialogIn 0.45s var(--ease); }
+        .dialog-close { position: absolute; top: 14px; right: 14px; z-index: 10; background: var(--solid); }
 
-        footer {
-            text-align: center;
-            padding: 30px;
-            background-color: #1a2e20;
-            color: #888;
-            font-size: 0.9rem;
-            letter-spacing: 1px;
+        #product-dialog { width: min(940px, calc(100vw - 32px)); }
+        .dialog-inner { display: grid; grid-template-columns: 1.1fr 1fr; }
+        .dialog-media { aspect-ratio: auto; min-height: 500px; border-radius: 0; }
+        .dialog-info { padding: 44px 40px; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+        .dialog-title { font-family: var(--font-heading); font-weight: 400; color: var(--heading); font-size: 2.1rem; line-height: 1.15; }
+        .dialog-price { font-size: 1.1rem; }
+        .dialog-desc { font-size: 1rem; line-height: 1.75; }
+        .dialog-points { display: grid; gap: 8px; color: var(--muted); font-size: 0.92rem; }
+        .dialog-points li { display: flex; align-items: center; gap: 12px; }
+        .dialog-points i { color: var(--gold); width: 18px; text-align: center; }
+        .dialog-actions { margin-top: 6px; display: flex; }
+
+        #order-dialog { width: min(680px, calc(100vw - 32px)); padding: clamp(26px, 5vw, 44px); }
+        .order-head { margin-bottom: 22px; padding-right: 40px; }
+        .order-head p { color: var(--muted); font-size: 0.97rem; margin-top: 6px; }
+        .cart-title { font-size: 0.74rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 10px; }
+        .cart-empty { color: var(--muted); font-size: 0.95rem; padding: 14px 0 6px; }
+        .cart-list { display: grid; gap: 8px; margin-bottom: 26px; }
+        .cart-list li {
+            display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+            background: var(--card-top); border: 1px solid var(--line); border-radius: 12px;
         }
+        .ci-name { flex: 1; color: var(--heading); font-weight: 700; font-size: 0.95rem; min-width: 0; }
+        .qty { display: inline-flex; align-items: center; gap: 8px; }
+        .qty button {
+            width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-strong);
+            background: transparent; color: var(--heading); cursor: pointer; line-height: 1;
+        }
+        .qty button:hover { border-color: var(--gold); color: var(--gold); }
+        .qty span { min-width: 16px; text-align: center; color: var(--heading); }
+        .ci-remove { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 4px; }
+        .ci-remove:hover { color: var(--gold); }
+        .order-divider { border: 0; border-top: 1px solid var(--line); margin: 6px 0 24px; }
 
-        /* ============================================================
-           INSTAGRAM FLOATING BUTTON (bottom-right, expands on hover)
-           ============================================================ */
+        /* ==========================================================
+           HERO / BRAND INTRO
+           ========================================================== */
+        .hero {
+            max-width: 1280px; margin: 0 auto; padding: clamp(64px, 8vw, 104px) 5%;
+            display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center;
+            gap: clamp(40px, 6vw, 88px); border-top: 1px solid var(--line);
+        }
+        .hero h1 {
+            font-family: var(--font-heading); font-weight: 400; color: var(--heading);
+            font-size: clamp(2.6rem, 5.6vw, 4.8rem); line-height: 1.05; margin-bottom: 22px;
+        }
+        .hero h1 em { color: var(--gold); }
+        .hero p { color: var(--body); font-size: 1.1rem; line-height: 1.75; max-width: 500px; margin-bottom: 34px; }
+        .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+        .hero-media {
+            position: relative; aspect-ratio: 4 / 5; overflow: hidden;
+            border-radius: 240px 240px 24px 24px; border: 1px solid var(--line-strong);
+            background: var(--card-top);
+        }
+        .hero-media img, .about-media img { width: 100%; height: 100%; object-fit: cover; }
+        .fallback {
+            position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+            color: var(--muted); font-style: italic;
+        }
+        .is-missing > .fallback { display: flex; }
+
+        /* ==========================================================
+           WHY CHOOSE US
+           ========================================================== */
+        .why {
+            padding: 64px 5%; background: var(--surface);
+            border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+        }
+        .why-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .why-item {
+            text-align: center; padding: 28px 20px; border: 1px solid var(--line); border-radius: 16px;
+            background: var(--card-top); transition: border-color 0.5s, transform 0.6s var(--ease);
+        }
+        .why-item:hover { border-color: var(--line-strong); transform: translateY(-4px); }
+        .why-icon {
+            width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 50%;
+            border: 1px solid var(--line-strong); display: grid; place-items: center;
+            color: var(--gold); font-size: 1.35rem;
+        }
+        .why-item h3 { font-family: var(--font-heading); font-weight: 400; color: var(--heading); font-size: 1.25rem; margin-bottom: 4px; }
+        .why-item p { color: var(--muted); font-size: 0.93rem; }
+
+        /* ==========================================================
+           ABOUT
+           ========================================================== */
+        .about {
+            max-width: 1280px; margin: 0 auto; padding: clamp(64px, 8vw, 104px) 5%;
+            display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+            gap: clamp(40px, 6vw, 88px);
+        }
+        .about-media {
+            position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 22px;
+            border: 1px solid var(--line); background: var(--card-top);
+        }
+        .about-copy .section-title { margin-bottom: 22px; }
+        .about-copy p { color: var(--body); font-size: 1.05rem; line-height: 1.8; margin-bottom: 16px; }
+
+        /* ==========================================================
+           FOOTER
+           ========================================================== */
+        .site-footer { border-top: 1px solid var(--line); background: var(--surface); padding: 30px 5%; }
+        .footer-inner {
+            max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between;
+            align-items: center; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 0.86rem;
+        }
+        .footer-inner a.insta-link { color: var(--gold); }
+
+        /* ==========================================================
+           FLOATING STACK: custom order (logo) above Instagram
+           ========================================================== */
+        .veil {
+            position: fixed; inset: 0; z-index: 90; background: var(--veil);
+            opacity: 0; pointer-events: none; transition: opacity 0.4s var(--ease);
+        }
+        body.is-dimmed .veil { opacity: 1; }
+
+        .float-stack {
+            position: fixed; right: 26px; bottom: 26px; z-index: 95;
+            display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+        }
+        .float-custom {
+            position: relative; display: flex; align-items: center; width: 56px; height: 56px;
+            padding: 0; border-radius: 999px; overflow: hidden; cursor: pointer;
+            background: var(--solid); border: 1px solid var(--line-strong);
+            box-shadow: 0 14px 30px -12px var(--shadow);
+            transition: width 0.5s var(--ease), box-shadow 0.4s;
+        }
+        .fc-logo { position: relative; flex: 0 0 54px; width: 54px; height: 54px; display: grid; place-items: center; }
+        .fc-logo img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+        .fc-text {
+            flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-align: left;
+            padding: 0 12px 0 20px; opacity: 0; transform: translateX(12px);
+            transition: opacity 0.3s, transform 0.5s var(--ease);
+        }
+        .fc-text strong { display: block; color: var(--heading); font-size: 0.9rem; letter-spacing: 1.2px; text-transform: uppercase; }
+        .fc-text small { display: block; color: var(--muted); font-size: 0.78rem; }
+        .float-custom:hover, .float-custom:focus-visible { width: 250px; box-shadow: 0 20px 40px -14px var(--shadow); }
+        .float-custom:hover .fc-text, .float-custom:focus-visible .fc-text { opacity: 1; transform: none; }
+        .fc-count {
+            position: absolute; top: 0; right: 0; z-index: 2; min-width: 20px; height: 20px;
+            padding: 0 5px; border-radius: 999px; background: var(--gold); color: #0a0a0a;
+            font-size: 0.7rem; font-weight: 700; display: grid; place-items: center;
+        }
+        .float-custom.is-bump { animation: confirm 0.5s var(--ease); }
+
         .insta-float {
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
+            width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
             background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-            color: #fff;
-            font-size: 1.7rem;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            color: #fff; font-size: 1.6rem; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s var(--ease), box-shadow 0.3s;
         }
+        .insta-float:hover { transform: translateY(-4px) scale(1.08); box-shadow: 0 10px 24px rgba(188, 24, 136, 0.45); }
 
-        .insta-float:hover {
-            transform: translateY(-4px) scale(1.08);
-            box-shadow: 0 10px 24px rgba(188, 24, 136, 0.45);
+        .toast-stack {
+            position: fixed; top: 86px; right: 24px; z-index: 200;
+            display: flex; flex-direction: column; gap: 10px; pointer-events: none;
         }
-
-        .insta-float:focus-visible {
-            outline: 2px solid var(--accent-gold);
-            outline-offset: 4px;
+        .toast {
+            display: flex; align-items: center; gap: 12px; max-width: 340px;
+            padding: 13px 18px; background: var(--solid); color: var(--heading);
+            border: 1px solid var(--line-strong); border-radius: 14px; font-size: 0.92rem;
+            box-shadow: 0 20px 40px -18px var(--shadow);
+            opacity: 0; transform: translateY(-10px) scale(0.98);
+            transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
         }
+        .toast i { color: var(--gold); }
+        .toast.is-in { opacity: 1; transform: none; }
 
-        @media screen and (max-width: 768px) {
-            .insta-float {
-                bottom: 18px;
-                right: 18px;
-                width: 50px;
-                height: 50px;
-                font-size: 1.5rem;
-            }
+        /* ==========================================================
+           FORM
+           ========================================================== */
+        .form-row { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
+        @media (min-width: 600px) { .form-row { grid-template-columns: 1fr 1fr; } }
+        .input-group { margin-bottom: 16px; text-align: left; }
+        .input-group label {
+            display: block; margin-bottom: 8px; color: var(--heading);
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
         }
+        .input-group input, .input-group textarea {
+            width: 100%; padding: 12px 16px; background: var(--field); color: var(--heading);
+            border: 1px solid var(--field-border); border-radius: 12px;
+            font-family: var(--font-body); font-size: 0.97rem; resize: vertical;
+            transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+        }
+        .input-group input::placeholder, .input-group textarea::placeholder { color: var(--placeholder); }
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(198, 162, 109, 0.15);
+        }
+        .input-group.has-error input, .input-group.has-error textarea { border-color: var(--error); }
+        .field-error { display: block; margin-top: 6px; color: var(--error); font-size: 0.83rem; }
+        .prefill-notice {
+            display: flex; gap: 10px; align-items: flex-start; margin-bottom: 18px; padding: 12px 16px;
+            background: rgba(42, 75, 54, 0.2); border: 1px solid var(--line-strong); border-radius: 12px;
+            color: var(--heading); font-size: 0.92rem;
+        }
+        .prefill-notice i { color: var(--gold); margin-top: 3px; }
+        .form-note { margin-top: 12px; text-align: center; color: var(--muted); font-size: 0.82rem; }
 
-        /* ============================================================
-           MOBILE RESPONSIVENESS (Media Queries)
-           ============================================================ */
-        @media screen and (max-width: 768px) {
-
-            html,
-            body {
-                width: 100%;
-                overflow-x: hidden;
-            }
-
-            * {
-                max-width: 100%;
-            }
-
-            .top-bar {
-                flex-direction: column;
-                gap: 5px;
-                text-align: center;
-                padding: 10px;
-            }
-
-            nav {
-                flex-direction: column;
-                align-items: center;
-                gap: 15px;
-                padding: 15px;
-            }
-
-            .logo-space {
-                width: auto;
-                font-size: 1.2rem;
-                padding: 8px 12px;
-            }
-
-            .nav-links {
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 10px;
-                font-size: 0.8rem;
-            }
-
-            .nav-icons {
-                display: none;
-            }
-
-            .hero {
-                flex-direction: column;
-                text-align: center;
-                min-height: auto;
-                padding: 40px 20px;
-            }
-
-            .hero-content {
-                padding-right: 0;
-                width: 100%;
-            }
-
-            .hero h1 {
-                font-size: 2.2rem;
-                line-height: 1.2;
-            }
-
-            .hero p {
-                font-size: 1rem;
-                margin-bottom: 20px;
-            }
-
-            .hero-buttons {
-                flex-direction: column;
-                align-items: center;
-                gap: 10px;
-            }
-
-            .hero-image-placeholder {
-                width: 100%;
-                height: 250px;
-                margin-top: 20px;
-                border-radius: 15px;
-            }
-
-            .hero-image-placeholder img {
-                border-radius: 15px;
-            }
-
-            .features {
-                flex-direction: column;
-                gap: 20px;
-                padding: 40px 20px;
-            }
-
-            .feature-item {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .about-section {
-                flex-direction: column;
-                gap: 20px;
-                padding: 40px 20px;
-            }
-
-            .about-image {
-                width: 100%;
-                height: 250px;
-            }
-
-            .about-text {
-                text-align: center;
-            }
-
-            .about-text h2 {
-                font-size: 2rem;
-            }
-
-            .section-header h2 {
-                font-size: 2rem;
-            }
-
+        /* ==========================================================
+           RESPONSIVE
+           ========================================================== */
+        @media (max-width: 1180px) {
             .product-grid {
-                grid-template-columns: 1fr;
-                gap: 25px;
+                display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+                gap: 14px; padding: 4px 2px 18px; scrollbar-width: none;
             }
+            .product-grid::-webkit-scrollbar { display: none; }
+            .product-card { flex: 0 0 min(260px, 72vw); scroll-snap-align: start; }
+        }
 
-            .product-card {
-                width: 100%;
+        @media (max-width: 1024px) {
+            .why-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 860px) {
+            .topnav { grid-template-columns: 1fr auto; row-gap: 10px; padding: 12px 5% 0; }
+            .nav-icons { order: 2; }
+            .nav-links {
+                grid-column: 1 / -1; order: 3; gap: 26px; overflow-x: auto;
+                padding-bottom: 12px; scrollbar-width: none;
             }
+            .nav-links::-webkit-scrollbar { display: none; }
+            .brand { font-size: 1.12rem; }
+            .brand img { width: 36px; height: 36px; }
+            .hero, .about { grid-template-columns: 1fr; }
+            .hero-media, .about-media { aspect-ratio: 1 / 1; }
+        }
 
-            .card-carousel {
-                height: 260px;
+        @media (max-width: 600px) {
+            .section-header { margin-bottom: 18px; }
+            .section-note { display: none; }
+            .why-grid { grid-template-columns: 1fr; gap: 12px; }
+            .why-item { padding: 22px 18px; display: flex; align-items: center; gap: 16px; text-align: left; }
+            .why-icon { margin: 0; flex: 0 0 48px; width: 48px; height: 48px; font-size: 1.1rem; }
+            .why-item h3 { font-size: 1.05rem; margin-bottom: 0; }
+            .card-body { padding: 12px 12px 14px; }
+            .product-title { font-size: 1.05rem; }
+            .product-desc { font-size: 0.8rem; }
+            .card-actions { width: 100%; margin-left: 0; }
+            .card-actions .btn { flex: 1; padding: 9px 6px; font-size: 0.6rem; letter-spacing: 0.6px; }
+            .card-actions .btn-card .fa-arrow-right { display: none; }
+            .ctrl { width: 30px; height: 30px; }
+            .dialog-inner { grid-template-columns: 1fr; }
+            .dialog-media { min-height: 0; aspect-ratio: 4 / 5; }
+            .dialog-info { padding: 24px 22px 28px; }
+            .dialog-title { font-size: 1.7rem; }
+            .form-row { gap: 0; }
+            .float-stack { right: 16px; bottom: 16px; }
+            .insta-float { width: 48px; height: 48px; font-size: 1.45rem; }
+            .float-custom:hover { width: 56px; }
+            .toast-stack { left: 16px; right: 16px; top: auto; bottom: 86px; }
+            .toast { max-width: none; }
+            .hero-actions .btn { width: 100%; }
+            .hero { padding-top: 48px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
             }
-
-            .contact-section {
-                padding: 70px 20px 50px;
-                background: linear-gradient(
-                    to bottom,
-                    #1b3a28 0%,
-                    var(--primary-green) 28%,
-                    var(--primary-green) 100%
-                );
-            }
-
-            .contact-section h2 {
-                font-size: 2rem;
-            }
-
-            .custom-form {
-                padding: 20px;
-            }
-
-            .btn,
-            .btn-primary,
-            .btn-outline {
-                width: 100%;
-                justify-content: center;
-            }
-
-            footer {
-                padding: 20px;
-                font-size: 0.8rem;
-            }
-        }
-
-        /* Dark theme overrides */
-        body {
-            background-color: #000000;
-            color: #f5f5f5;
-        }
-
-        nav {
-            background: rgba(0,0,0,0.95);
-        }
-
-        .logo-space {
-            background: #000000;
-        }
-
-        .product-card {
-            background: #0a0a0a;
-            border-color: #222222;
-        }
-
-        .card-carousel {
-            background: #111111;
-        }
-
-        .custom-form {
-            background: #000000;
-        }
-
-        .custom-form label {
-            color: #f5f5f5;
-        }
-
-        .custom-form input,
-        .custom-form textarea,
-        .custom-form select {
-            background: #0b0b0b;
-            color: #f5f5f5;
-            border-color: #2a2a2a;
-        }
-
-        .custom-form input::placeholder,
-        .custom-form textarea::placeholder {
-            color: #777777;
-        }
-
-        .custom-form input:focus,
-        .custom-form textarea:focus,
-        .custom-form select:focus {
-            background: #111111;
-            color: #ffffff;
-        }
-
-        .btn-outline {
-            color: var(--accent-gold);
-            border-color: var(--accent-gold);
-        }
-
-        .section-title,
-        .product-info h3,
-        .about-content h2 {
-            color: #f5f5f5;
-        }
-
-        .about-image {
-            background: #111111;
-        }
-
-        footer {
-            background: #050505 !important;
         }
     </style>
 </head>
 
 <body>
 
-<div id="boot-loader">
+<div id="boot-loader" aria-hidden="true">
     <div class="grow-container">
         <div class="seed"></div>
-        <div class="plant">
-            <i class="fa-solid fa-seedling"></i>
-        </div>
+        <div class="plant"><i class="fa-solid fa-seedling"></i></div>
     </div>
 </div>
 
-<nav>
-    <div class="logo-space">
-        <img src="logo.jpeg" alt="Enchanted Sapling Logo">
-        <span>Enchanted Sapling</span>
+<header class="site-header">
+    <nav class="topnav" aria-label="Main">
+        <a class="brand" href="#home">
+            <img src="logo.jpeg" alt="Enchanted Sapling logo">
+            <span>Enchanted Sapling</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#featured">Collections</a></li>
+            <li><button type="button" class="nav-btn" data-open-order>Custom Orders</button></li>
+        </ul>
+
+        <div class="nav-icons">
+            <button id="theme-toggle" class="theme-switch" type="button" role="switch" aria-checked="true" aria-label="Dark mode">
+                <span class="ts-knob" aria-hidden="true">
+                    <i class="fa-solid fa-moon"></i>
+                    <i class="fa-solid fa-sun"></i>
+                </span>
+            </button>
+            <span id="theme-label" class="theme-label">Light</span>
+            <div id="search-pill" class="search-pill">
+                <button id="search-toggle" class="search-btn" type="button" aria-label="Search pieces" aria-expanded="false">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </button>
+                <input id="search-input" type="search" placeholder="Search keychains, hangers, chimes…" autocomplete="off" aria-label="Search pieces">
+                <button id="search-close" class="search-x" type="button" aria-label="Close search">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section id="search-results" class="search-results" aria-label="Search results" hidden>
+        <div class="search-results-inner">
+            <p id="search-count" class="search-count" aria-live="polite"></p>
+            <div id="search-grid" class="search-grid"></div>
+            <p id="search-empty" class="search-empty" hidden>
+                No pieces match that yet. Try another word, or <button type="button" class="nav-btn" data-open-order>request a custom order</button>.
+            </p>
+        </div>
+    </section>
+</header>
+
+<!-- 1. Collections (products first, compact) -->
+<section id="featured" class="featured-section">
+
+    <div class="section-header" data-reveal>
+        <div>
+            <span class="eyebrow">Handpicked for you</span>
+            <h2 class="section-title">Our <em>Featured</em> Collection</h2>
+        </div>
+        <p class="section-note">Every piece is knotted by hand. Tap a piece to see more.</p>
     </div>
 
-    <ul class="nav-links">
-        <li><a href="#">Home</a></li>
-        <li><a href="#about">About Us</a></li>
-        <li><a href="#featured">Collections</a></li>
-        <li><a href="#contact">Custom Orders</a></li>
-    </ul>
+    <div class="product-grid">
 
-    <div class="nav-icons">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <i class="fa-regular fa-user"></i>
-        <i class="fa-solid fa-cart-shopping"></i>
+        <article class="product-card" data-reveal style="--d: 80ms"
+                 data-price="" data-images="Custom-Plants-1.png,Custom-Plants-2.jpeg,Custom-Plants-3.jpeg">
+            <div class="media"></div>
+            <div class="card-body">
+                <h3 class="product-title">Custom Plants</h3>
+                <p class="product-desc">A made-to-order macramé plant piece, knotted around your plant and your space.</p>
+                <div class="card-foot">
+                    <span class="price"></span>
+                    <div class="card-actions">
+                        <button type="button" class="btn btn-ghost btn-card" data-action="details">Details</button>
+                        <button type="button" class="btn btn-primary btn-card btn-magnetic" data-action="order">
+                            <span class="btn-label">Order</span>
+                            <span class="btn-spin" aria-hidden="true"></span><span class="btn-done"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Added</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="product-card" data-reveal style="--d: 140ms"
+                 data-price="" data-images="Macramé Keychain_1.webp,Macramé Keychain_2.webp,Macramé Keychain_3.jpg">
+            <div class="media"></div>
+            <div class="card-body">
+                <h3 class="product-title">Macramé Keychain</h3>
+                <p class="product-desc">A compact, hand-knotted keychain in durable cord. Small, sturdy and easy to carry.</p>
+                <div class="card-foot">
+                    <span class="price"></span>
+                    <div class="card-actions">
+                        <button type="button" class="btn btn-ghost btn-card" data-action="details">Details</button>
+                        <button type="button" class="btn btn-primary btn-card btn-magnetic" data-action="order">
+                            <span class="btn-label">Order</span>
+                            <span class="btn-spin" aria-hidden="true"></span><span class="btn-done"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Added</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="product-card" data-reveal style="--d: 200ms"
+                 data-price="" data-images="Macramé Plant Hanger_1.webp,Macramé Plant Hanger_2.jpg,Macramé Plant Hanger_3.webp">
+            <div class="media"></div>
+            <div class="card-body">
+                <h3 class="product-title">Macramé Plant Hanger</h3>
+                <p class="product-desc">A hand-knotted hanger in natural cord, made to cradle your favourite pot with ease.</p>
+                <div class="card-foot">
+                    <span class="price"></span>
+                    <div class="card-actions">
+                        <button type="button" class="btn btn-ghost btn-card" data-action="details">Details</button>
+                        <button type="button" class="btn btn-primary btn-card btn-magnetic" data-action="order">
+                            <span class="btn-label">Order</span>
+                            <span class="btn-spin" aria-hidden="true"></span><span class="btn-done"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Added</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="product-card" data-reveal style="--d: 260ms"
+                 data-price="" data-images="Macramé Wind Chime_1.jpg,Macramé Wind Chime_2.webp,Macramé Wind Chime_3.jpg">
+            <div class="media"></div>
+            <div class="card-body">
+                <h3 class="product-title">Macramé Wind Chime</h3>
+                <p class="product-desc">A hand-knotted wind chime that turns gentle breezes into a soft, calming sound.</p>
+                <div class="card-foot">
+                    <span class="price"></span>
+                    <div class="card-actions">
+                        <button type="button" class="btn btn-ghost btn-card" data-action="details">Details</button>
+                        <button type="button" class="btn btn-primary btn-card btn-magnetic" data-action="order">
+                            <span class="btn-label">Order</span>
+                            <span class="btn-spin" aria-hidden="true"></span><span class="btn-done"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Added</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="product-card" data-reveal style="--d: 320ms"
+                 data-price="" data-images="Macramé-Bookmark-1.jpg,Macramé-Bookmark-2.jpg,Macramé-Bookmark-3.webp">
+            <div class="media"></div>
+            <div class="card-body">
+                <h3 class="product-title">Macramé Bookmark</h3>
+                <p class="product-desc">A slim, hand-knotted bookmark that keeps your place with a touch of charm.</p>
+                <div class="card-foot">
+                    <span class="price"></span>
+                    <div class="card-actions">
+                        <button type="button" class="btn btn-ghost btn-card" data-action="details">Details</button>
+                        <button type="button" class="btn btn-primary btn-card btn-magnetic" data-action="order">
+                            <span class="btn-label">Order</span>
+                            <span class="btn-spin" aria-hidden="true"></span><span class="btn-done"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Added</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </article>
+
     </div>
-</nav>
 
-<section class="hero" data-aos="fade-in">
-    <div class="hero-content" data-aos="fade-right" data-aos-delay="200">
-        <span class="subtitle">
-            <i class="fa-solid fa-fan"></i> Handcrafted Beauty
-        </span>
+    <div id="recent" class="chip-row" hidden>
+        <span class="recent-label">Recently viewed</span>
+        <div id="recent-list" class="recent-list"></div>
+    </div>
+</section>
 
-        <h1>
-            Beautiful Creations,<br>
-            <i>Naturally Yours</i>
-        </h1>
-
+<!-- 2. Brand introduction -->
+<section id="home" class="hero">
+    <div class="hero-copy" data-reveal>
+        <span class="eyebrow">Handcrafted Beauty</span>
+        <h1>Beautiful Creations,<br><em>Naturally Yours</em></h1>
         <p>
             Thoughtfully designed and handcrafted macramé items that bring charm,
             character, and a touch of magic to your everyday space.
         </p>
-
-        <div class="hero-buttons">
-            <a href="#featured" class="btn btn-primary">
-                Discover More
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
-
-            <a href="#contact" class="btn btn-outline">
-                Custom Orders
-                <i class="fa-solid fa-leaf"></i>
-            </a>
+        <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-magnetic" data-open-order>
+                Custom Order <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+            <a href="#about" class="btn btn-outline">Our Story</a>
         </div>
     </div>
 
-    <div class="hero-image-placeholder"
-         data-aos="fade-left"
-         data-aos-delay="400">
-
-        <img src="cover.png"
-             alt="Hero Image"
-             onerror="this.style.display='none'; this.parentElement.innerHTML='[ Main Hero Image Area ]';">
-    </div>
+    <figure class="hero-media" data-reveal style="--d: 120ms">
+        <img src="cover.png" alt="Handmade macramé by Enchanted Sapling"
+             onerror="this.hidden = true; this.closest('.hero-media').classList.add('is-missing')">
+        <span class="fallback">Hero photo</span>
+    </figure>
 </section>
 
-<section class="features" data-aos="fade-up">
+<!-- 3. About -->
+<section id="about" class="about">
+    <figure class="about-media" data-reveal>
+        <img src="roots.jpeg" alt="The Enchanted Sapling workshop"
+             onerror="this.hidden = true; this.closest('.about-media').classList.add('is-missing')">
+        <span class="fallback">Workshop photo</span>
+    </figure>
 
-    <div class="feature-item">
-        <i class="fa-solid fa-hand-holding-heart"></i>
-        <div>
-            <h4>Handcrafted</h4>
-            <p>With love & care</p>
-        </div>
-    </div>
-
-    <div class="feature-item">
-        <i class="fa-solid fa-gem"></i>
-        <div>
-            <h4>Premium Quality</h4>
-            <p>Finest materials</p>
-        </div>
-    </div>
-
-    <div class="feature-item">
-        <i class="fa-solid fa-pen-nib"></i>
-        <div>
-            <h4>Custom Designs</h4>
-            <p>Made just for you</p>
-        </div>
-    </div>
-
-    <div class="feature-item">
-        <i class="fa-solid fa-box"></i>
-        <div>
-            <h4>Secure Delivery</h4>
-            <p>Safe packaging</p>
-        </div>
-    </div>
-
-</section>
-
-<section id="about" class="about-section">
-
-    <div class="about-image" data-aos="fade-right">
-        <img src="roots.jpeg"
-             alt="About Image"
-             onerror="this.style.display='none'; this.parentElement.innerHTML='[ Image of the Artist / Workshop ]';">
-    </div>
-
-    <div class="about-text" data-aos="fade-left">
-
-        <span class="subtitle">Our Roots</span>
-
-        <h2>Crafting Magic with Knots & Nature</h2>
-
+    <div class="about-copy" data-reveal style="--d: 120ms">
+        <span class="eyebrow">Our Roots</span>
+        <h2 class="section-title">Crafting Magic with <em>Knots &amp; Nature</em></h2>
         <p>
             Welcome to Enchanted Sapling. We believe that a home should be a
             sanctuary, filled with items that tell a story and bring a sense
             of peace to your surroundings.
         </p>
-
         <p>
-            Every piece in our collection—from delicate bookmarks to elaborate
-            plant hangers—is carefully knotted by hand using premium,
+            Every piece in our collection, from delicate bookmarks to elaborate
+            plant hangers, is carefully knotted by hand using premium,
             sustainable cords and materials.
         </p>
-
         <p>
             Whether you are looking for a ready-made treasure or a custom-designed
             piece made specifically for your space, we are here to weave a
             little bit of magic for you.
         </p>
-
     </div>
 </section>
 
-<section id="featured" class="featured-section">
-
-    <div class="section-header" data-aos="fade-up">
-        <p>Handpicked for you</p>
-        <h2>Our Featured Collection</h2>
+<!-- 4. Why choose us -->
+<section class="why" aria-labelledby="why-title">
+    <div class="section-header center" data-reveal>
+        <span class="eyebrow">Why choose us</span>
+        <h2 id="why-title" class="section-title">Why choose <em>us</em></h2>
     </div>
 
-    <div class="product-grid">
-
-        <div class="product-card"
-             data-aos="fade-up"
-             data-aos-delay="100"
-             data-product="Custom Plants"
-             data-images="Custom-Plants-1.png,Custom-Plants-2.jpeg,Custom-Plants-3.jpeg">
-
-            <div class="card-carousel">
-                <div class="carousel-dots"></div>
-            </div>
-
-            <div class="card-body">
-                <h3 class="product-title">Custom Plants</h3>
-
-                <button class="btn-card-order" onclick="orderCard(this)">
-                    Order This
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="product-card"
-             data-aos="fade-up"
-             data-aos-delay="200"
-             data-product="Macramé Keychain"
-             data-images="Macramé Keychain_1.webp,Macramé Keychain_2.webp,Macramé Keychain_3.jpg">
-
-            <div class="card-carousel">
-                <div class="carousel-dots"></div>
-            </div>
-
-            <div class="card-body">
-                <h3 class="product-title">Macramé Keychain</h3>
-
-                <button class="btn-card-order" onclick="orderCard(this)">
-                    Order This
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="product-card"
-             data-aos="fade-up"
-             data-aos-delay="300"
-             data-product="Macramé Plant Hanger"
-             data-images="Macramé Plant Hanger_1.webp,Macramé Plant Hanger_2.jpg,Macramé Plant Hanger_3.webp">
-
-            <div class="card-carousel">
-                <div class="carousel-dots"></div>
-            </div>
-
-            <div class="card-body">
-                <h3 class="product-title">Macramé Plant Hanger</h3>
-
-                <button class="btn-card-order" onclick="orderCard(this)">
-                    Order This
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="product-card"
-             data-aos="fade-up"
-             data-aos-delay="400"
-             data-product="Macramé Wind Chime"
-             data-images="Macramé Wind Chime_1.jpg,Macramé Wind Chime_2.webp,Macramé Wind Chime_3.jpg">
-
-            <div class="card-carousel">
-                <div class="carousel-dots"></div>
-            </div>
-
-            <div class="card-body">
-                <h3 class="product-title">Macramé Wind Chime</h3>
-
-                <button class="btn-card-order" onclick="orderCard(this)">
-                    Order This
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="product-card"
-             data-aos="fade-up"
-             data-aos-delay="500"
-             data-product="Macramé Bookmark"
-             data-images="Macramé-Bookmark-1.jpg,Macramé-Bookmark-2.jpg,Macramé-Bookmark-3.webp">
-
-            <div class="card-carousel">
-                <div class="carousel-dots"></div>
-            </div>
-
-            <div class="card-body">
-                <h3 class="product-title">Macramé Bookmark</h3>
-
-                <button class="btn-card-order" onclick="orderCard(this)">
-                    Order This
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-        </div>
-
+    <div class="why-grid">
+        <article class="why-item" data-reveal style="--d: 0ms">
+            <div class="why-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></div>
+            <div><h3>Handcrafted</h3><p>With love &amp; care</p></div>
+        </article>
+        <article class="why-item" data-reveal style="--d: 90ms">
+            <div class="why-icon"><i class="fa-solid fa-gem" aria-hidden="true"></i></div>
+            <div><h3>Premium Quality</h3><p>Finest materials</p></div>
+        </article>
+        <article class="why-item" data-reveal style="--d: 180ms">
+            <div class="why-icon"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i></div>
+            <div><h3>Custom Designs</h3><p>Made just for you</p></div>
+        </article>
+        <article class="why-item" data-reveal style="--d: 270ms">
+            <div class="why-icon"><i class="fa-solid fa-box" aria-hidden="true"></i></div>
+            <div><h3>Secure Delivery</h3><p>Safe packaging</p></div>
+        </article>
     </div>
 </section>
 
-<section id="contact" class="contact-section">
-
-    <div data-aos="fade-up">
-
-        <h2>Request a Custom Order</h2>
-
-        <p>
-            Tell us what you're looking for, and we'll craft it for you!
-        </p>
-
-        <form id="customOrderForm" class="custom-form">
-
-            <div id="prefill-notice">
-                <i class="fa-solid fa-circle-check"></i>
-                We've pre-filled the item for you — just add your details below!
-            </div>
-
-            <div class="input-group">
-                <label for="name">Full Name</label>
-                <input type="text"
-                       id="name"
-                       placeholder="John Doe"
-                       required>
-            </div>
-
-            <div class="input-group">
-                <label for="email">Email Address</label>
-                <input type="email"
-                       id="email"
-                       placeholder="john@example.com"
-                       required>
-            </div>
-
-            <div class="input-group">
-                <label for="address">Shipping Address</label>
-                <input type="text"
-                       id="address"
-                       placeholder="Your full address here"
-                       required>
-            </div>
-
-            <div class="input-group">
-                <label for="description">
-                    What would you like us to craft?
-                </label>
-
-                <textarea id="description"
-                          rows="5"
-                          placeholder="Describe the item, colors, sizes, etc."
-                          required></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-primary">
-                Send on WhatsApp
-                <i class="fa-brands fa-whatsapp"></i>
-            </button>
-
-        </form>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <a class="brand" href="#home"><img src="logo.jpeg" alt=""><span>Enchanted Sapling</span></a>
+        <p>&copy; 2026 Enchanted Sapling. All Rights Reserved.</p>
+        <p>Made by Krishiv · <a class="insta-link" href="https://www.instagram.com/enchanted_saplings" target="_blank" rel="noopener noreferrer">Instagram</a></p>
     </div>
-
-</section>
-
-<footer>
-    <p>
-        &copy; 2026 Enchanted Sapling. All Rights Reserved.
-        Made By Krishiv
-    </p>
 </footer>
 
-<!-- Instagram floating button -->
-<a href="https://www.instagram.com/enchanted_saplings?exln=MW1lcmMwZDFqNnIxNA=="
-   class="insta-float"
-   target="_blank"
-   rel="noopener noreferrer"
-   aria-label="Follow us on Instagram">
-    <i class="fa-brands fa-instagram"></i>
-</a>
+<!-- Product detail dialog -->
+<dialog id="product-dialog" aria-labelledby="dlg-title">
+    <button id="dlg-close" class="icon-btn dialog-close" type="button" aria-label="Close details">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+    <div class="dialog-inner">
+        <div id="dlg-media" class="media dialog-media"></div>
+        <div class="dialog-info">
+            <span class="eyebrow">Handmade piece</span>
+            <h2 id="dlg-title" class="dialog-title"></h2>
+            <p id="dlg-price" class="price dialog-price" hidden></p>
+            <p id="dlg-desc" class="dialog-desc"></p>
+            <ul class="dialog-points">
+                <li><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i> Hand-knotted with care</li>
+                <li><i class="fa-solid fa-box" aria-hidden="true"></i> Safe packaging for delivery</li>
+            </ul>
+            <div class="dialog-actions">
+                <button id="dlg-add" class="btn btn-primary btn-block btn-magnetic" type="button">
+                    <span class="btn-label">Add to my order</span>
+                    <span class="btn-spin" aria-hidden="true"></span><span class="btn-done"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Added</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</dialog>
 
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<!-- Custom order dialog: cart list + request form -->
+<dialog id="order-dialog" aria-labelledby="order-title">
+    <button id="order-close" class="icon-btn dialog-close" type="button" aria-label="Close custom order">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+
+    <div class="order-head">
+        <span class="eyebrow">Custom order</span>
+        <h2 id="order-title" class="section-title">Your <em>order</em> list</h2>
+        <p>Pieces you add from the collection appear here. Add a custom request below if you want something made just for you.</p>
+    </div>
+
+    <p class="cart-title">Pieces</p>
+    <p id="cart-empty" class="cart-empty">Your list is empty. Add a piece from the collection, or describe your idea below.</p>
+    <ul id="cart-list" class="cart-list" hidden></ul>
+
+    <hr class="order-divider">
+
+    <form id="customOrderForm" novalidate>
+        <div class="form-row">
+            <div class="input-group">
+                <label for="name">Full name</label>
+                <input id="name" type="text" placeholder="John Doe" autocomplete="name" required>
+                <small class="field-error" aria-live="polite"></small>
+            </div>
+            <div class="input-group">
+                <label for="email">Email address</label>
+                <input id="email" type="email" placeholder="john@example.com" autocomplete="email" required>
+                <small class="field-error" aria-live="polite"></small>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="address">Shipping address</label>
+            <input id="address" type="text" placeholder="House no., street, city, PIN" autocomplete="street-address" required>
+            <small class="field-error" aria-live="polite"></small>
+        </div>
+
+        <div class="input-group">
+            <label for="description">Custom request or notes</label>
+            <textarea id="description" rows="4" placeholder="Describe your idea, colours, sizes…"></textarea>
+            <small class="field-error" aria-live="polite"></small>
+        </div>
+
+        <button id="submit-btn" type="submit" class="btn btn-primary btn-block btn-magnetic">
+            <span>Send on WhatsApp</span>
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+        </button>
+        <p class="form-note">Your details stay on this device for next time, and go straight to WhatsApp.</p>
+    </form>
+</dialog>
+
+<!-- Floating stack: custom order (with logo) above Instagram -->
+<div class="float-stack">
+    <button id="float-custom" class="float-custom" type="button" data-open-order aria-label="Open your custom order">
+        <span class="fc-text">
+            <strong>Custom Order</strong>
+            <small id="fc-sub">Start your list</small>
+        </span>
+        <span class="fc-logo">
+            <img src="logo.jpeg" alt="">
+            <span id="fc-count" class="fc-count" hidden>0</span>
+        </span>
+    </button>
+    <a href="https://www.instagram.com/enchanted_saplings" class="insta-float" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Instagram">
+        <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+    </a>
+</div>
+
+<div class="veil" aria-hidden="true"></div>
+<div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
 <script>
+(() => {
+    const root = document.documentElement;
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const $ = (sel, scope = document) => scope.querySelector(sel);
+    const $$ = (sel, scope = document) => Array.from(scope.querySelectorAll(sel));
 
-window.addEventListener('load', () => {
-
-    AOS.init({
-        duration: 900,
-        once: true,
-        offset: 50,
-        easing: 'ease-out-cubic'
-    });
-
-    const loader = document.getElementById('boot-loader');
-
-    setTimeout(() => {
-
-        loader.style.opacity = '0';
-
-        setTimeout(() => {
-            loader.style.display = 'none';
-        }, 400);
-
-    }, 1200);
-
-});
-
-
-document.querySelectorAll('.product-card').forEach(card => {
-
-    const rawImages =
-        (card.getAttribute('data-images') || '')
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean);
-
-    const carousel = card.querySelector('.card-carousel');
-    const dotsEl = card.querySelector('.carousel-dots');
-
-    const labels = [
-        'Image 1',
-        'Image 2',
-        'Image 3'
-    ];
-
-    rawImages.forEach((src, idx) => {
-
-        const slide = document.createElement('div');
-
-        slide.className =
-            'carousel-slide' +
-            (idx === 0 ? ' active' : '');
-
-        const isPlaceholder =
-            src.includes('_IMG_') ||
-            src === '' ||
-            src.startsWith('PLACEHOLDER');
-
-        if (!isPlaceholder) {
-
-            const img = document.createElement('img');
-
-            img.src = src;
-
-            img.alt =
-                card.getAttribute('data-product') +
-                ' ' +
-                (idx + 1);
-
-            img.onerror = function() {
-
-                this.parentElement.innerHTML =
-                    `<div class="placeholder-label">
-                        [ ${labels[idx]} ]
-                    </div>`;
-
-            };
-
-            slide.appendChild(img);
-
-        } else {
-
-            slide.innerHTML =
-                `<div class="placeholder-label">
-                    [ ${labels[idx]} ]
-                </div>`;
-
+    /* Per-viewer storage: every access is guarded so the page works without it */
+    const store = {
+        get(key, fallback) {
+            try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+            catch (e) { return fallback; }
+        },
+        set(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ }
         }
+    };
 
-        carousel.insertBefore(slide, dotsEl);
-
-        const dot = document.createElement('span');
-
-        if (idx === 0) {
-            dot.classList.add('active');
+    /* ---------- Theme ---------- */
+    const themeToggle = $('#theme-toggle');
+    function setTheme(theme, save = true) {
+        root.dataset.theme = theme;
+        themeToggle.setAttribute('aria-checked', String(theme === 'dark'));
+        const label = $('#theme-label');
+        if (label) label.textContent = theme === 'dark' ? 'Dark' : 'Light';
+        const meta = $('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#050605' : '#f6f1e7');
+        if (save) store.set('es_theme', theme);
+    }
+    setTheme(root.dataset.theme || 'light', false);
+    /* Ink-bleed outline: an irregular blob that keeps shifting as it spreads */
+    function inkFrames(cx, cy, radius) {
+        const maxR = radius * 1.6;
+        const N = 64;
+        const steps = 12;
+        const frames = [];
+        for (let s = 0; s <= steps; s++) {
+            const t = s / steps;
+            const p = 1 - Math.pow(1 - t, 2.2);
+            const k = t * 2.4;
+            const pts = [];
+            for (let i = 0; i < N; i++) {
+                const a = (i / N) * Math.PI * 2;
+                const wob = 1
+                    + 0.16 * Math.sin(3 * a + 1.3 + k)
+                    + 0.10 * Math.sin(5 * a + 0.4 - k * 1.3)
+                    + 0.07 * Math.sin(9 * a + 2.2 + k * 1.8);
+                const r = maxR * p * wob;
+                pts.push(`${(cx + Math.cos(a) * r).toFixed(1)}px ${(cy + Math.sin(a) * r).toFixed(1)}px`);
+            }
+            frames.push({ clipPath: `polygon(${pts.join(', ')})`, offset: t });
         }
-
-        dotsEl.appendChild(dot);
-
-    });
-
-
-    let current = 0;
-
-    const slides =
-        carousel.querySelectorAll('.carousel-slide');
-
-    const dots =
-        dotsEl.querySelectorAll('span');
-
-
-    if (slides.length > 1) {
-
-        setInterval(() => {
-
-            slides[current].classList.remove('active');
-
-            dots[current].classList.remove('active');
-
-            current =
-                (current + 1) %
-                slides.length;
-
-            slides[current].classList.add('active');
-
-            dots[current].classList.add('active');
-
-        }, 2000);
-
+        return frames;
     }
 
-});
+    themeToggle.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        const knob = $('.ts-knob', themeToggle);
 
+        /* Knob: slides and stretches as it moves */
+        const from = next === 'dark' ? 0 : 34;
+        const to = next === 'dark' ? 34 : 0;
+        if (!reduceMotion && knob.animate) {
+            knob.animate([
+                { transform: `translateX(${from}px) scaleX(1)` },
+                { transform: `translateX(${(from + to) / 2}px) scaleX(1.4)`, offset: 0.5 },
+                { transform: `translateX(${to}px) scaleX(1)` }
+            ], { duration: 700, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+        }
 
-function orderCard(btn) {
+        /* Ink: the new colour spreads out from the switch in under a second */
+        const rect = themeToggle.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        const frames = inkFrames(x, y, radius);
+        const timing = { duration: 950, easing: 'linear' };
 
-    event.stopPropagation();
-
-    const card =
-        btn.closest('.product-card');
-
-    const productName =
-        card.getAttribute('data-product') ||
-        'Unknown Item';
-
-    const descField =
-        document.getElementById('description');
-
-    descField.value =
-        `I would like to order: ${productName}\n\nAdditional details:\n`;
-
-    document.getElementById('prefill-notice')
-        .style.display = 'block';
-
-    document.getElementById('contact')
-        .scrollIntoView({
-            behavior: 'smooth'
-        });
-
-    setTimeout(() => {
-        descField.focus();
-    }, 800);
-
-}
-
-
-document
-    .getElementById('customOrderForm')
-    .addEventListener('submit', function(e) {
-
-        e.preventDefault();
-
-        const name =
-            document.getElementById('name').value;
-
-        const email =
-            document.getElementById('email').value;
-
-        const address =
-            document.getElementById('address').value;
-
-        const description =
-            document.getElementById('description').value;
-
-        const phone = "918368440173";
-
-        const message = encodeURIComponent(
-
-            "🌱 New Custom Order Request\n\n" +
-
-            "Name: " +
-            name +
-            "\n" +
-
-            "Email: " +
-            email +
-            "\n" +
-
-            "Address: " +
-            address +
-            "\n\n" +
-
-            "Order Details:\n" +
-            description
-
-        );
-
-        const whatsappUrl =
-            `https://wa.me/${phone}?text=${message}`;
-
-        window.location.href =
-            whatsappUrl;
-
+        if (reduceMotion) {
+            setTheme(next);
+        } else if (document.startViewTransition) {
+            const vt = document.startViewTransition(() => setTheme(next));
+            vt.ready.then(() => {
+                root.animate(frames, { ...timing, pseudoElement: '::view-transition-new(root)' });
+            });
+        } else {
+            const ink = document.createElement('div');
+            ink.className = 'ink';
+            ink.style.background = next === 'dark' ? '#050605' : '#f6f1e7';
+            ink.style.clipPath = frames[0].clipPath;
+            document.body.appendChild(ink);
+            ink.animate(frames, timing).onfinish = () => {
+                setTheme(next);
+                ink.remove();
+            };
+        }
     });
 
+    /* ---------- Toasts ---------- */
+    function toast(message, icon = 'fa-solid fa-circle-check') {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.setAttribute('role', 'status');
+        el.innerHTML = '<i aria-hidden="true"></i><span></span>';
+        el.querySelector('i').className = icon;
+        el.querySelector('span').textContent = message;
+        $('#toast-stack').appendChild(el);
+        requestAnimationFrame(() => el.classList.add('is-in'));
+        setTimeout(() => {
+            el.classList.remove('is-in');
+            setTimeout(() => el.remove(), 450);
+        }, 3000);
+    }
+
+    function pulse(el, cls = 'is-bump') {
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), 600);
+    }
+
+    /* Drawn checkmark on an add button, then back to normal */
+    function flashAdded(btn) {
+        clearTimeout(btn._t);
+        btn.classList.remove('is-added');
+        btn.classList.add('is-loading');
+        btn._t = setTimeout(() => {
+            btn.classList.remove('is-loading');
+            btn.classList.add('is-added');
+            btn._t = setTimeout(() => btn.classList.remove('is-added'), 1800);
+        }, 550);
+    }
+
+    if (finePointer && !reduceMotion) {
+        $$('.btn-magnetic').forEach(btn => {
+            btn.addEventListener('pointermove', e => {
+                const r = btn.getBoundingClientRect();
+                btn.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.16}px, ${(e.clientY - r.top - r.height / 2) * 0.22}px)`;
+            });
+            btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+        });
+    }
+
+    /* ---------- Carousel: active photo in front, others dimmed behind ---------- */
+    function placeholderEl() {
+        const d = document.createElement('div');
+        d.className = 'placeholder';
+        d.innerHTML = '<i class="fa-solid fa-seedling" aria-hidden="true"></i><span>Photo coming soon</span>';
+        return d;
+    }
+
+    function mkCtrl(cls, icon, label, onClick) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ctrl ' + cls;
+        b.setAttribute('aria-label', label);
+        b.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i>`;
+        b.addEventListener('click', e => { e.stopPropagation(); onClick(); });
+        return b;
+    }
+
+    function createCarousel(media, images, name, autoplay) {
+        media.innerHTML = '';
+        media.classList.remove('is-ready');
+        const list = images.length ? images : [''];
+        const dots = [];
+        let index = 0;
+        let timer = null;
+
+        const slides = list.map((src, i) => {
+            const slide = document.createElement('div');
+            slide.className = 'slide';
+            const usable = src && !/_IMG_|^PLACEHOLDER/.test(src);
+
+            if (usable) {
+                const img = new Image();
+                img.alt = `${name}, photo ${i + 1}`;
+                img.decoding = 'async';
+                img.onload = () => { slide.classList.add('is-loaded'); media.classList.add('is-ready'); };
+                img.onerror = () => {
+                    slide.replaceChildren(placeholderEl());
+                    media.classList.add('is-ready');
+                };
+                img.src = src;
+                slide.appendChild(img);
+            } else {
+                slide.appendChild(placeholderEl());
+                media.classList.add('is-ready');
+            }
+
+            /* Tapping a dimmed card brings it to the front */
+            slide.addEventListener('click', e => {
+                if (i === index) return;
+                e.stopPropagation();
+                nudge(() => show(i));
+            });
+
+            media.appendChild(slide);
+            return slide;
+        });
+
+        /* Position each card relative to the active one; the list wraps around */
+        const layout = () => {
+            const n = slides.length;
+            slides.forEach((s, i) => {
+                let d = i - index;
+                if (n > 2) {
+                    const h = Math.floor(n / 2);
+                    d = (((d + h) % n) + n) % n - h;
+                }
+                const a = Math.abs(d);
+                s.style.setProperty('--x', `${d * 72}%`);
+                s.style.setProperty('--s', a === 0 ? 1 : 0.8);
+                s.style.setProperty('--op', a === 0 ? 1 : a === 1 ? 0.6 : 0);
+                s.style.setProperty('--b', a === 0 ? 1 : 0.6);
+                s.style.setProperty('--sat', a === 0 ? 1 : 0.5);
+                s.style.zIndex = String(10 - a);
+                s.classList.toggle('is-active', a === 0);
+                s.classList.toggle('is-side', a === 1);
+            });
+        };
+
+        const show = n => {
+            index = (n + slides.length) % slides.length;
+            layout();
+            dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
+        };
+
+        const stop = () => { clearInterval(timer); timer = null; };
+        const start = () => {
+            if (!autoplay || reduceMotion || slides.length < 2 || timer) return;
+            timer = setInterval(() => show(index + 1), 4200);
+        };
+        const nudge = fn => { fn(); stop(); start(); };
+
+        if (slides.length > 1) {
+            const dotWrap = document.createElement('div');
+            dotWrap.className = 'dots';
+            slides.forEach((_, i) => {
+                const d = document.createElement('button');
+                d.type = 'button';
+                d.className = 'dot';
+                d.setAttribute('aria-label', `Show photo ${i + 1}`);
+                d.addEventListener('click', e => { e.stopPropagation(); nudge(() => show(i)); });
+                dotWrap.appendChild(d);
+                dots.push(d);
+            });
+            media.append(
+                mkCtrl('prev', 'fa-chevron-left', 'Previous photo', () => nudge(() => show(index - 1))),
+                mkCtrl('next', 'fa-chevron-right', 'Next photo', () => nudge(() => show(index + 1))),
+                dotWrap
+            );
+        }
+
+        show(0);
+
+        if (autoplay && slides.length > 1) {
+            media.addEventListener('pointerenter', stop);
+            media.addEventListener('pointerleave', start);
+            media.addEventListener('focusin', stop);
+            media.addEventListener('focusout', start);
+            start();
+        }
+    }
+
+    /* ---------- Forgiving search ---------- */
+    const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+    function lev(a, b) {
+        const rows = [];
+        for (let i = 0; i <= a.length; i++) rows[i] = [i];
+        for (let j = 0; j <= b.length; j++) rows[0][j] = j;
+        for (let i = 1; i <= a.length; i++) {
+            for (let j = 1; j <= b.length; j++) {
+                rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1,
+                    rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            }
+        }
+        return rows[a.length][b.length];
+    }
+
+    function fuzzyMatch(query, text) {
+        const words = norm(text).split(' ');
+        return norm(query).split(' ').filter(Boolean).every(q =>
+            words.some(w => w.includes(q) || (q.length >= 4 && lev(q, w) <= 1))
+        );
+    }
+
+    /* ---------- Products ---------- */
+    const products = [];
+    const byName = new Map();
+    const dialog = $('#product-dialog');
+    const orderDialog = $('#order-dialog');
+    let current = null;
+
+    $$('.product-card').forEach(card => {
+        const p = {
+            el: card,
+            name: $('.product-title', card).textContent.trim(),
+            desc: $('.product-desc', card).textContent.trim(),
+            price: (card.dataset.price || '').trim(),
+            images: (card.dataset.images || '').split(',').map(s => s.trim()).filter(Boolean)
+        };
+        products.push(p);
+        byName.set(p.name, p);
+
+        createCarousel($('.media', card), p.images, p.name, true);
+
+        const priceEl = $('.price', card);
+        if (p.price) priceEl.textContent = p.price; else priceEl.remove();
+
+        card.addEventListener('click', e => {
+            if (e.target.closest('button')) return;
+            openDetails(p);
+        });
+        $('[data-action="details"]', card).addEventListener('click', e => {
+            e.stopPropagation();
+            openDetails(p);
+        });
+        $('[data-action="order"]', card).addEventListener('click', e => {
+            e.stopPropagation();
+            addToCart(p.name);
+            flashAdded(e.currentTarget);
+            pulse($('#float-custom'));
+            toast(`${p.name} added to your order`, 'fa-solid fa-bag-shopping');
+        });
+    });
+
+    function openDetails(p) {
+        current = p;
+        $('#dlg-title').textContent = p.name;
+        $('#dlg-desc').textContent = p.desc;
+        const priceEl = $('#dlg-price');
+        priceEl.textContent = p.price;
+        priceEl.hidden = !p.price;
+        createCarousel($('#dlg-media'), p.images, p.name, false);
+        rememberViewed(p.name);
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+    }
+
+    $('#dlg-add').addEventListener('click', e => {
+        if (!current) return;
+        addToCart(current.name);
+        flashAdded(e.currentTarget);
+        pulse($('#float-custom'));
+        toast(`${current.name} added to your order`, 'fa-solid fa-bag-shopping');
+    });
+    $('#dlg-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+
+    /* Recently viewed */
+    const recentWrap = $('#recent');
+    const recentList = $('#recent-list');
+
+    function renderRecent() {
+        const list = store.get('es_recent', []).filter(n => byName.has(n));
+        recentWrap.hidden = list.length === 0;
+        recentList.replaceChildren(...list.map(n => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chip';
+            b.textContent = n;
+            b.addEventListener('click', () => openDetails(byName.get(n)));
+            return b;
+        }));
+    }
+
+    function rememberViewed(name) {
+        const list = store.get('es_recent', []).filter(n => n !== name && byName.has(n));
+        list.unshift(name);
+        store.set('es_recent', list.slice(0, 4));
+        renderRecent();
+    }
+
+    /* ---------- Order list (cart) ---------- */
+    let cart = store.get('es_cart', [])
+        .filter(i => i && byName.has(i.name))
+        .map(i => ({ name: i.name, qty: Math.max(1, parseInt(i.qty, 10) || 1) }));
+
+    const saveCart = () => store.set('es_cart', cart);
+    const cartCount = () => cart.reduce((sum, i) => sum + i.qty, 0);
+
+    function addToCart(name) {
+        const item = cart.find(i => i.name === name);
+        if (item) item.qty += 1;
+        else cart.push({ name, qty: 1 });
+        saveCart();
+        renderCart();
+    }
+
+    function changeQty(name, delta) {
+        const item = cart.find(i => i.name === name);
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty < 1) cart = cart.filter(i => i !== item);
+        saveCart();
+        renderCart();
+    }
+
+    function removeItem(name) {
+        cart = cart.filter(i => i.name !== name);
+        saveCart();
+        renderCart();
+    }
+
+    function renderCart() {
+        const n = cartCount();
+        const badge = $('#fc-count');
+        badge.textContent = n;
+        badge.hidden = n === 0;
+        $('#fc-sub').textContent = n ? `${n} ${n === 1 ? 'piece' : 'pieces'} in your list` : 'Start your list';
+
+        const ul = $('#cart-list');
+        ul.replaceChildren(...cart.map(item => {
+            const li = document.createElement('li');
+            const name = document.createElement('span');
+            name.className = 'ci-name';
+            name.textContent = item.name;
+
+            const qty = document.createElement('div');
+            qty.className = 'qty';
+            const minus = document.createElement('button');
+            minus.type = 'button';
+            minus.setAttribute('aria-label', `Fewer ${item.name}`);
+            minus.textContent = '−';
+            minus.addEventListener('click', () => changeQty(item.name, -1));
+            const count = document.createElement('span');
+            count.textContent = item.qty;
+            const plus = document.createElement('button');
+            plus.type = 'button';
+            plus.setAttribute('aria-label', `More ${item.name}`);
+            plus.textContent = '+';
+            plus.addEventListener('click', () => changeQty(item.name, 1));
+            qty.append(minus, count, plus);
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'ci-remove';
+            remove.setAttribute('aria-label', `Remove ${item.name}`);
+            remove.innerHTML = '<i class="fa-solid fa-trash-can" aria-hidden="true"></i>';
+            remove.addEventListener('click', () => removeItem(item.name));
+
+            li.append(name, qty, remove);
+            return li;
+        }));
+        ul.hidden = cart.length === 0;
+        $('#cart-empty').hidden = cart.length > 0;
+    }
+
+    function openOrderDialog() {
+        renderCart();
+        if (typeof orderDialog.showModal === 'function') orderDialog.showModal();
+        else orderDialog.setAttribute('open', '');
+    }
+
+    $$('[data-open-order]').forEach(el => el.addEventListener('click', openOrderDialog));
+    $('#order-close').addEventListener('click', () => orderDialog.close());
+    orderDialog.addEventListener('click', e => { if (e.target === orderDialog) orderDialog.close(); });
+
+    /* Logo button: dim the page while it is expanded so the full name reads clearly */
+    const floatBtn = $('#float-custom');
+    if (finePointer) {
+        floatBtn.addEventListener('pointerenter', () => document.body.classList.add('is-dimmed'));
+        floatBtn.addEventListener('pointerleave', () => document.body.classList.remove('is-dimmed'));
+    }
+    floatBtn.addEventListener('focus', () => document.body.classList.add('is-dimmed'));
+    floatBtn.addEventListener('blur', () => document.body.classList.remove('is-dimmed'));
+
+    /* ---------- Search ---------- */
+    const searchPill = $('#search-pill');
+    const searchInput = $('#search-input');
+    const searchToggle = $('#search-toggle');
+    const searchResults = $('#search-results');
+    const searchCount = $('#search-count');
+    const searchGrid = $('#search-grid');
+    const searchEmpty = $('#search-empty');
+
+    /* One result card: photo, name, details and order (same add flow as the collection) */
+    function buildResult(p) {
+        const card = document.createElement('article');
+        card.className = 'result';
+
+        const thumb = document.createElement('div');
+        thumb.className = 'result-thumb';
+        if (p.images[0]) {
+            const img = new Image();
+            img.alt = p.name;
+            img.onerror = () => thumb.replaceChildren(placeholderEl());
+            img.src = p.images[0];
+            thumb.appendChild(img);
+        } else {
+            thumb.appendChild(placeholderEl());
+        }
+
+        const title = document.createElement('h3');
+        title.textContent = p.name;
+
+        const actions = document.createElement('div');
+        actions.className = 'result-actions';
+
+        const details = document.createElement('button');
+        details.type = 'button';
+        details.className = 'btn btn-ghost btn-card';
+        details.textContent = 'Details';
+        details.addEventListener('click', () => openDetails(p));
+
+        const order = document.createElement('button');
+        order.type = 'button';
+        order.className = 'btn btn-primary btn-card';
+        order.innerHTML = '<span class="btn-label">Order</span><span class="btn-spin" aria-hidden="true"></span>'
+            + '<span class="btn-done"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Added</span>';
+        order.addEventListener('click', () => {
+            addToCart(p.name);
+            flashAdded(order);
+            pulse($('#float-custom'));
+            toast(`${p.name} added to your order`, 'fa-solid fa-bag-shopping');
+        });
+
+        actions.append(details, order);
+        card.append(thumb, title, actions);
+        return card;
+    }
+
+    function renderResults() {
+        if (searchResults.hidden) return;
+        const q = searchInput.value.trim();
+        searchEmpty.hidden = true;
+        if (!q) {
+            searchCount.textContent = 'Start typing to find a piece';
+            searchGrid.replaceChildren();
+            return;
+        }
+        const hits = products.filter(p => fuzzyMatch(q, p.name + ' ' + p.desc));
+        searchCount.textContent = `${hits.length} ${hits.length === 1 ? 'piece' : 'pieces'} found`;
+        searchGrid.replaceChildren(...hits.map(p => buildResult(p)));
+        searchEmpty.hidden = hits.length > 0;
+    }
+
+    function setSearch(open) {
+        searchPill.classList.toggle('is-open', open);
+        searchToggle.setAttribute('aria-expanded', String(open));
+        searchResults.hidden = !open;
+        if (open) setTimeout(() => searchInput.focus(), 350);
+        else { searchInput.value = ''; searchInput.blur(); }
+        renderResults();
+    }
+
+    searchToggle.addEventListener('click', () => {
+        if (searchPill.classList.contains('is-open')) searchInput.focus();
+        else setSearch(true);
+    });
+    $('#search-close').addEventListener('click', () => setSearch(false));
+    searchInput.addEventListener('input', renderResults);
+    searchInput.addEventListener('keydown', e => { if (e.key === 'Escape') setSearch(false); });
+    document.addEventListener('click', e => {
+        if (!searchResults.hidden && !e.target.closest('.site-header')) setSearch(false);
+    });
+
+    /* ---------- Custom order form ---------- */
+    const fields = ['name', 'email', 'address', 'description'].map(id => $('#' + id));
+    const saved = store.get('es_contact', {});
+    ['name', 'email', 'address'].forEach(id => {
+        const el = $('#' + id);
+        if (!el.value && saved[id]) el.value = saved[id];
+    });
+
+    function fieldError(el) {
+        const v = el.value.trim();
+        if (el.id === 'description') {
+            if (!cart.length && !v) return 'Add a piece above, or describe your idea.';
+            if (!cart.length && v.length < 10) return 'Tell us a little more (at least 10 characters).';
+            return '';
+        }
+        if (!v) return 'This field is required.';
+        if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'Please enter a valid email address.';
+        if (el.id === 'address' && v.length < 8) return 'Please include your full address.';
+        return '';
+    }
+
+    function checkField(el) {
+        const msg = fieldError(el);
+        const group = el.closest('.input-group');
+        group.classList.toggle('has-error', !!msg);
+        group.querySelector('.field-error').textContent = msg;
+        el.setAttribute('aria-invalid', String(!!msg));
+        return !msg;
+    }
+
+    fields.forEach(el => {
+        el.addEventListener('blur', () => checkField(el));
+        el.addEventListener('input', () => {
+            if (el.closest('.input-group').classList.contains('has-error')) checkField(el);
+        });
+    });
+
+    const form = $('#customOrderForm');
+    const submitBtn = $('#submit-btn');
+    const submitLabel = submitBtn.querySelector('span');
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        const results = fields.map(checkField);
+        const firstBad = fields[results.indexOf(false)];
+        if (firstBad) {
+            firstBad.focus();
+            toast('Please check the highlighted details.', 'fa-solid fa-circle-exclamation');
+            return;
+        }
+
+        const [name, email, address, description] = fields.map(f => f.value.trim());
+        store.set('es_contact', { name, email, address });
+
+        const pieces = cart.length
+            ? cart.map(i => `- ${i.name} x ${i.qty}`).join('\n')
+            : '(no pieces selected)';
+
+        const message = encodeURIComponent(
+            '🌱 New Custom Order Request\n\n' +
+            `Name: ${name}\n` +
+            `Email: ${email}\n` +
+            `Address: ${address}\n\n` +
+            `Pieces:\n${pieces}\n\n` +
+            `Details:\n${description || '(none)'}`
+        );
+
+        cart = [];
+        saveCart();
+        renderCart();
+
+        submitBtn.disabled = true;
+        submitBtn.classList.add('is-sending');
+        submitLabel.textContent = 'Opening WhatsApp…';
+        toast('Opening WhatsApp with your request', 'fa-brands fa-whatsapp');
+
+        setTimeout(() => {
+            window.location.href = `https://wa.me/918368440173?text=${message}`;
+        }, 600);
+    });
+
+    /* Reset the button if the visitor comes back from WhatsApp */
+    window.addEventListener('pageshow', () => {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('is-sending');
+        submitLabel.textContent = 'Send on WhatsApp';
+    });
+
+    /* Initial render of the list and badge */
+    renderRecent();
+    renderCart();
+
+    /* ---------- Scroll reveal ---------- */
+    if ('IntersectionObserver' in window && !reduceMotion) {
+        const io = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        $$('[data-reveal]').forEach(el => io.observe(el));
+    } else {
+        $$('[data-reveal]').forEach(el => el.classList.add('is-visible'));
+    }
+
+    /* ---------- Header dissolve on scroll ---------- */
+    const siteHeader = $('.site-header');
+    let lastY = window.scrollY;
+    const onScroll = () => {
+        const y = window.scrollY;
+        if (searchPill.classList.contains('is-open') || y < 100 || y < lastY - 4) siteHeader.classList.remove('is-gone');
+        else if (y > lastY + 4) siteHeader.classList.add('is-gone');
+        lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    /* ---------- Logo: hover effect, and a click refreshes the page ---------- */
+    const navBrand = $('.topnav .brand');
+    navBrand.addEventListener('click', e => {
+        e.preventDefault();
+        navBrand.classList.add('is-spinning');
+        setTimeout(() => window.location.reload(), 550);
+    });
+
+    /* ---------- Boot loader ---------- */
+    const loader = $('#boot-loader');
+    let loaderGone = false;
+    const hideLoader = () => {
+        if (loaderGone) return;
+        loaderGone = true;
+        loader.classList.add('is-done');
+        setTimeout(() => loader.remove(), 700);
+    };
+    const delay = reduceMotion ? 0 : 800;
+    window.addEventListener('load', () => setTimeout(hideLoader, delay));
+    setTimeout(hideLoader, 3000);
+})();
 </script>
 
 </body>
