@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Enchanted Sapling: handcrafted macramé pieces for your home, ready-made or custom-knotted for you.">
-    <meta name="theme-color" content="#f5f5f7">
+    <meta name="theme-color" content="#000000">
     <title>Enchanted Sapling</title>
     <link rel="icon" href="logo.jpeg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,8 +15,8 @@
     <script>
         /* Apply the saved theme before first paint. White is the default. */
         (function () {
-            var t = 'light';
-            try { t = localStorage.getItem('es_theme') || 'light'; } catch (e) {}
+            var t = 'dark';
+            try { t = localStorage.getItem('es_theme') || 'dark'; } catch (e) {}
             document.documentElement.dataset.theme = t;
             document.documentElement.classList.add('js');
         })();
@@ -741,6 +741,97 @@
             .fc-text strong { font-family: var(--font); font-weight: 700; font-size: 0.9rem; }
         }
 
+        /* ---------- Send: hold fill (phone), overlay, confetti, forest ---------- */
+        body.is-sent { overflow: hidden; }
+        #submit-btn { position: relative; overflow: hidden; -webkit-touch-callout: none; user-select: none; }
+        .send-label { position: relative; }
+        .hold-fill {
+            position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.6));
+            transform: scaleX(0); transform-origin: left center;
+            transition: transform 0.35s var(--ease);
+        }
+        #submit-btn.is-holding .hold-fill { transform: scaleX(1); transition: transform 3s linear; }
+        #submit-btn.is-holding { filter: brightness(1.15); }
+        .hold-hint { margin-top: 10px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+
+        .sent-overlay {
+            position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; padding: 24px;
+            background: var(--bg); opacity: 0; pointer-events: none; overflow: hidden;
+            transition: opacity 0.6s var(--ease);
+        }
+        .sent-overlay.is-open { opacity: 0.97; pointer-events: auto; }
+        .sent-card {
+            position: relative; z-index: 2; max-width: 460px; width: 100%; padding: 40px 30px;
+            background: var(--surface); border: 1px solid var(--line); border-radius: 28px;
+            box-shadow: var(--shadow-card); text-align: center; opacity: 0; transform: scale(0.85);
+        }
+        .sent-overlay.is-open .sent-card { animation: sentPop 0.8s var(--ease-out) 0.05s forwards; }
+        @keyframes sentPop {
+            0% { opacity: 0; transform: scale(0.85); }
+            60% { opacity: 1; transform: scale(1.03); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .sent-badge {
+            width: 84px; height: 84px; margin: 0 auto 18px; border-radius: 50%;
+            display: grid; place-items: center; font-size: 2rem; color: #f5f5f5;
+            background: linear-gradient(135deg, var(--accent-hi), var(--accent));
+            box-shadow: 0 16px 30px -12px var(--shadow);
+        }
+        .sent-overlay.is-open .sent-badge { animation: badgePop 0.9s var(--ease-out) 0.2s both; }
+        @keyframes badgePop { 0% { transform: scale(0); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+        .sent-card h2 { font-size: 2.2rem; margin: 8px 0 10px; color: var(--text); }
+        .sent-card p { color: var(--muted); }
+        .sent-card .btn { margin-top: 18px; }
+        .sent-hint { margin-top: 24px; font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold) !important; }
+        .sent-hint i { display: block; margin: 8px auto 0; animation: bob 1.4s ease-in-out infinite; }
+        @keyframes bob { 50% { transform: translateY(6px); } }
+
+        .sent-confetti { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+        .bit {
+            position: absolute; top: -30px; width: 10px; height: 15px; border-radius: 2px;
+            background: var(--c); opacity: 0;
+            animation: fall var(--dur) cubic-bezier(0.25, 0.5, 0.5, 1) var(--d) forwards;
+        }
+        .bit.leaf { width: 16px; height: 16px; border-radius: 0 90% 0 90%; animation-name: leafFall; }
+        @keyframes fall {
+            0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+            100% { opacity: 0; transform: translate(var(--x), 110vh) rotate(var(--r)); }
+        }
+        @keyframes leafFall {
+            0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(calc(var(--x) * 0.6), 55vh) rotate(calc(var(--r) * 0.5)); }
+            100% { opacity: 0; transform: translate(var(--x), 110vh) rotate(var(--r)); }
+        }
+
+        .forest {
+            position: fixed; inset: 0; z-index: 300; overflow: hidden; pointer-events: none;
+            opacity: 0; transition: opacity 0.5s var(--ease);
+            background: radial-gradient(ellipse at 50% 110%, #2a4b36 0%, #0d1a12 55%, #020403 100%);
+        }
+        .forest.is-on { opacity: 1; pointer-events: auto; }
+        .tree {
+            position: absolute; bottom: -8%; left: var(--left); width: 70px; height: var(--h);
+            transform-origin: 50% 100%; transform: scale(0.04); opacity: 0;
+        }
+        .tree svg { width: 100%; height: 100%; display: block; fill: #1f3a28; }
+        .forest.is-on .tree { animation: flyTree 2.2s cubic-bezier(0.55, 0, 0.9, 0.5) var(--delay) forwards; }
+        @keyframes flyTree {
+            0% { transform: scale(0.04); opacity: 0; }
+            12% { opacity: 1; }
+            100% { transform: scale(10); opacity: 0; }
+        }
+        .fleaf {
+            position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
+            border-radius: 0 90% 0 90%; background: var(--c); opacity: 0;
+        }
+        .forest.is-on .fleaf { animation: leafSwirl 1.9s ease-out var(--d) forwards; }
+        @keyframes leafSwirl {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+            20% { opacity: 1; }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.6) rotate(var(--r)); }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -781,7 +872,8 @@
                     <i class="fa-solid fa-sun"></i>
                 </span>
             </button>
-            <span id="theme-label" class="theme-label">Light</span>
+            <span id="theme-label" class="theme-label">Dark</span>
+            <button id="sound-toggle" class="icon-btn" type="button" aria-label="Sound on or off" aria-pressed="true"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
             <div id="search-pill" class="search-pill">
                 <button id="search-toggle" class="search-btn" type="button" aria-label="Search pieces" aria-expanded="false">
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
@@ -1046,10 +1138,12 @@
             <textarea id="description" rows="4" placeholder="Describe your idea, colours, sizes…"></textarea>
             <small class="field-error" aria-live="polite"></small>
         </div>
-        <button id="submit-btn" type="submit" class="btn btn-primary btn-block">
-            <span>Send on WhatsApp</span>
+        <button id="submit-btn" type="button" class="btn btn-primary btn-block">
+            <span class="hold-fill" aria-hidden="true"></span>
+            <span class="send-label">Send on WhatsApp</span>
             <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
         </button>
+        <p id="hold-hint" class="hold-hint" hidden>Hold the button for 3 seconds to send</p>
         <p class="form-note">Your details stay on this device for next time, and go straight to WhatsApp.</p>
     </form>
 </dialog>
@@ -1072,6 +1166,19 @@
 </div>
 
 <div class="veil" aria-hidden="true"></div>
+
+<div id="sent-overlay" class="sent-overlay" aria-hidden="true">
+    <div id="sent-confetti" class="sent-confetti" aria-hidden="true"></div>
+    <div class="sent-card" role="status">
+        <div class="sent-badge"><i class="fa-solid fa-leaf" aria-hidden="true"></i></div>
+        <span class="eyebrow">Request sent</span>
+        <h2 class="section-title">Sent to WhatsApp</h2>
+        <p>Thank you. We will reply to you on WhatsApp shortly.</p>
+        <a id="sent-wa" class="btn btn-outline" href="https://wa.me/918368440173" target="_blank" rel="noopener">Open WhatsApp again</a>
+        <p class="sent-hint">Scroll down to return home<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></p>
+    </div>
+</div>
+<div id="forest" class="forest" aria-hidden="true"></div>
 <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
 <script>
@@ -1104,7 +1211,7 @@
         if (meta) meta.setAttribute('content', BG[theme]);
         if (save) store.set('es_theme', theme);
     }
-    setTheme(root.dataset.theme || 'light', false);
+    setTheme(root.dataset.theme || 'dark', false);
 
     /* Ink spread: an irregular blot grows out from the switch, same motion in both modes */
     function inkFrames(cx, cy, radius) {
@@ -1178,6 +1285,7 @@
 
     /* Loading ring, then the tick draws itself, then back to normal */
     function flashAdded(btn) {
+        sfx.tap();
         clearTimeout(btn._t);
         btn.classList.remove('is-added');
         btn.classList.add('is-loading');
@@ -1630,12 +1738,168 @@
         });
     });
 
+    /* ---------- Sound: made in the browser, no files. Starts after the first tap ---------- */
+    let soundOn = store.get('es_sound', true) !== false;
+    let AC = null;
+    function audioCtx() {
+        if (!soundOn) return null;
+        try {
+            if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+            if (AC.state === 'suspended') AC.resume();
+            return AC;
+        } catch (e) { return null; }
+    }
+    function tone(freq, start, dur, type, gain, endFreq) {
+        const ctx = audioCtx();
+        if (!ctx) return;
+        const t0 = ctx.currentTime + start;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t0);
+        if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(gain || 0.1, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(t0);
+        o.stop(t0 + dur + 0.05);
+    }
+    function noise(start, dur, freq, gain, sweepTo) {
+        const ctx = audioCtx();
+        if (!ctx) return;
+        const t0 = ctx.currentTime + start;
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.Q.value = 0.8;
+        f.frequency.setValueAtTime(freq, t0);
+        if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t0 + dur);
+        const g = ctx.createGain();
+        g.gain.value = gain;
+        src.connect(f);
+        f.connect(g);
+        g.connect(ctx.destination);
+        src.start(t0);
+    }
+    const sfx = {
+        tap() { tone(900, 0, 0.07, 'sine', 0.06, 620); },
+        tick(i) { tone(520 + i * 70, 0, 0.09, 'triangle', 0.07, 700 + i * 70); },
+        pop() { tone(260, 0, 0.3, 'sine', 0.22, 70); },
+        chime() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.11, 1.4, 'sine', 0.09)); },
+        rustle() { noise(0, 1.2, 1600, 0.12, 700); },
+        whoosh() { noise(0, 2.2, 300, 0.22, 2600); tone(140, 0, 2.2, 'sine', 0.05, 45); }
+    };
+
+    const soundBtn = $('#sound-toggle');
+    function paintSound() {
+        soundBtn.setAttribute('aria-pressed', String(soundOn));
+        soundBtn.querySelector('i').className = soundOn ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+    }
+    soundBtn.addEventListener('click', () => {
+        soundOn = !soundOn;
+        store.set('es_sound', soundOn);
+        paintSound();
+        if (soundOn) sfx.tap();
+    });
+    paintSound();
+
+    /* ---------- Sent overlay, confetti and forest exit ---------- */
+    const sentEl = $('#sent-overlay');
+    const confettiBox = $('#sent-confetti');
+    const forestEl = $('#forest');
+    const sentLink = $('#sent-wa');
+    const COLORS = ['#c6a26d', '#e3c78f', '#2a4b36', '#3a6349', '#8fb89a', '#f6f1e7'];
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    let exiting = false;
+
+    function burstConfetti() {
+        confettiBox.replaceChildren();
+        if (reduceMotion) return;
+        for (let i = 0; i < 70; i++) {
+            const bit = document.createElement('i');
+            bit.className = i % 3 === 0 ? 'bit leaf' : 'bit';
+            bit.style.left = rnd(20, 80).toFixed(1) + '%';
+            bit.style.setProperty('--x', rnd(-46, 46).toFixed(1) + 'vw');
+            bit.style.setProperty('--r', rnd(-540, 540).toFixed(0) + 'deg');
+            bit.style.setProperty('--d', rnd(0, 700).toFixed(0) + 'ms');
+            bit.style.setProperty('--dur', rnd(2.4, 3.8).toFixed(2) + 's');
+            bit.style.setProperty('--c', COLORS[i % COLORS.length]);
+            confettiBox.appendChild(bit);
+        }
+    }
+
+    function buildForest() {
+        forestEl.replaceChildren();
+        for (let i = 0; i < 24; i++) {
+            const t = document.createElement('div');
+            t.className = 'tree';
+            t.style.setProperty('--left', rnd(0, 92).toFixed(1) + '%');
+            t.style.setProperty('--h', rnd(90, 200).toFixed(0) + 'px');
+            t.style.setProperty('--delay', (i * 32 + rnd(0, 60)).toFixed(0) + 'ms');
+            t.innerHTML = '<svg viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 0 L38 58 L27 58 L40 100 L0 100 L13 58 L2 58 Z"/></svg>';
+            forestEl.appendChild(t);
+        }
+        for (let i = 0; i < 36; i++) {
+            const l = document.createElement('i');
+            const a = rnd(0, Math.PI * 2);
+            const dist = rnd(120, 520);
+            l.className = 'fleaf';
+            l.style.setProperty('--x', (Math.cos(a) * dist).toFixed(0) + 'px');
+            l.style.setProperty('--y', (Math.sin(a) * dist).toFixed(0) + 'px');
+            l.style.setProperty('--r', rnd(-360, 360).toFixed(0) + 'deg');
+            l.style.setProperty('--d', rnd(100, 1100).toFixed(0) + 'ms');
+            l.style.setProperty('--c', COLORS[i % COLORS.length]);
+            forestEl.appendChild(l);
+        }
+    }
+
+    function exitToHome() {
+        if (exiting || !sentEl.classList.contains('is-open')) return;
+        exiting = true;
+        buildForest();
+        forestEl.classList.add('is-on');
+        sfx.whoosh();
+        setTimeout(() => sfx.rustle(), 500);
+        setTimeout(() => {
+            sentEl.classList.remove('is-open');
+            sentEl.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('is-sent');
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        }, 1900);
+        setTimeout(() => {
+            forestEl.classList.remove('is-on');
+            forestEl.replaceChildren();
+            confettiBox.replaceChildren();
+            exiting = false;
+        }, 3200);
+    }
+
+    const sentOpen = () => sentEl.classList.contains('is-open') && !exiting;
+    let touchStartY = null;
+    window.addEventListener('wheel', e => { if (sentOpen() && e.deltaY > 6) exitToHome(); }, { passive: true });
+    window.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchmove', e => {
+        if (sentOpen() && touchStartY !== null && touchStartY - e.touches[0].clientY > 24) exitToHome();
+    }, { passive: true });
+    window.addEventListener('keydown', e => {
+        if (sentOpen() && ['ArrowDown', 'PageDown', ' '].includes(e.key)) exitToHome();
+    });
+
+    /* ---------- Sending ---------- */
     const form = $('#customOrderForm');
     const submitBtn = $('#submit-btn');
-    const submitLabel = submitBtn.querySelector('span');
+    const holdHint = $('#hold-hint');
+    const useHold = !finePointer;
+    holdHint.hidden = !useHold;
 
-    form.addEventListener('submit', e => {
-        e.preventDefault();
+    function sendRequest() {
         const results = fields.map(checkField);
         const firstBad = fields[results.indexOf(false)];
         if (firstBad) {
@@ -1650,8 +1914,7 @@
         const pieces = cart.length
             ? cart.map(i => `- ${i.name} x ${i.qty}`).join('\n')
             : '(no pieces selected)';
-
-        const message = encodeURIComponent(
+        const url = 'https://wa.me/918368440173?text=' + encodeURIComponent(
             '🌱 New Custom Order Request\n\n' +
             `Name: ${name}\n` +
             `Email: ${email}\n` +
@@ -1663,21 +1926,54 @@
         cart = [];
         saveCart();
         renderCart();
+        if (orderDialog.open) orderDialog.close();
 
-        submitBtn.disabled = true;
-        submitBtn.classList.add('is-sending');
-        submitLabel.textContent = 'Opening WhatsApp…';
-        toast('Opening WhatsApp with your request', 'fa-brands fa-whatsapp');
+        sentLink.href = url;
+        document.body.classList.add('is-sent');
+        sentEl.classList.add('is-open');
+        sentEl.setAttribute('aria-hidden', 'false');
+        burstConfetti();
+        sfx.pop();
+        setTimeout(() => sfx.chime(), 260);
+        if (navigator.vibrate) navigator.vibrate([25, 60, 25]);
+        window.open(url, '_blank', 'noopener');
+    }
 
-        setTimeout(() => {
-            window.location.href = `https://wa.me/918368440173?text=${message}`;
-        }, 700);
+    /* Phone: hold for 3 seconds. Computer: one click. */
+    const HOLD_MS = 3000;
+    let holding = false;
+    let holdTimer = 0;
+    let holdTicker = 0;
+
+    function cancelHold() {
+        if (!holding) return;
+        holding = false;
+        clearTimeout(holdTimer);
+        clearInterval(holdTicker);
+        submitBtn.classList.remove('is-holding');
+    }
+    function startHold() {
+        if (holding || exiting || sentOpen() || sentEl.classList.contains('is-open')) return;
+        holding = true;
+        submitBtn.classList.add('is-holding');
+        let i = 0;
+        sfx.tick(0);
+        holdTicker = setInterval(() => sfx.tick(++i % 6), 430);
+        holdTimer = setTimeout(() => { cancelHold(); sendRequest(); }, HOLD_MS);
+    }
+
+    submitBtn.addEventListener('pointerdown', e => {
+        if (!useHold) return;
+        e.preventDefault();
+        startHold();
     });
-
-    window.addEventListener('pageshow', () => {
-        submitBtn.disabled = false;
-        submitBtn.classList.remove('is-sending');
-        submitLabel.textContent = 'Send on WhatsApp';
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => submitBtn.addEventListener(ev, cancelHold));
+    submitBtn.addEventListener('contextmenu', e => { if (useHold) e.preventDefault(); });
+    submitBtn.addEventListener('click', () => { if (!useHold) sendRequest(); });
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!useHold) sendRequest();
+        else toast('Hold the button for 3 seconds to send.', 'fa-solid fa-hand-pointer');
     });
 
     /* Scrolling uses the browser's native, hardware-accelerated behaviour. */
