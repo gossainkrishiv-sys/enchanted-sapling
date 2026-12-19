@@ -722,6 +722,25 @@
             .fc-count { top: -2px; right: -2px; }
         }
 
+        /* Phone layout: a calm header with logo, theme switch and search only */
+        @media (max-width: 600px) {
+            .featured-section { padding-top: 104px; }
+            .topnav { grid-template-columns: 1fr auto; height: 66px; padding: 0 16px; row-gap: 0; }
+            .topnav .nav-links { display: none; }
+            .topnav .brand span { display: none; }
+            .topnav .brand img { width: 36px; height: 36px; }
+            .nav-icons { gap: 8px; }
+            .theme-label { display: none; }
+            .theme-switch { width: 58px; height: 32px; }
+            .ts-knob { width: 26px; height: 26px; top: 3px; left: 3px; }
+            :root[data-theme="dark"] .ts-knob { transform: translateX(26px); }
+            .search-pill, .search-btn { width: 42px; height: 42px; flex-basis: 42px; }
+            .search-pill.is-open { width: min(280px, 70vw); }
+            .float-custom { width: max-content; height: 48px; padding: 0 18px 0 6px; }
+            .fc-text { overflow: visible; }
+            .fc-text strong { font-family: var(--font); font-weight: 700; font-size: 0.9rem; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
