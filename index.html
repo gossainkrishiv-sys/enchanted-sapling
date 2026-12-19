@@ -93,7 +93,6 @@
             letter-spacing: normal;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
-            transition: background-color 0.9s var(--ease), color 0.9s var(--ease);
         }
         img { max-width: 100%; display: block; }
         a { color: inherit; text-decoration: none; }
@@ -114,8 +113,8 @@
             to   { opacity: 1; transform: none; }
         }
         @keyframes shimmer {
-            from { background-position: 150% 0; }
-            to   { background-position: -150% 0; }
+            from { transform: translateX(0); }
+            to   { transform: translateX(200%); }
         }
         @keyframes confirm {
             0%   { transform: scale(1); }
@@ -180,7 +179,7 @@
             padding: 12px 22px; border-radius: 999px; border: 1px solid transparent;
             font-size: 0.95rem; font-weight: 500; letter-spacing: -0.01em; cursor: pointer;
             transition: transform 0.6s var(--ease-out), background-color 0.4s var(--ease),
-                        color 0.4s var(--ease), border-color 0.4s var(--ease), box-shadow 0.6s var(--ease-out);
+                        color 0.4s var(--ease), border-color 0.4s var(--ease);
         }
         .btn:active { transform: scale(0.97); }
         .btn:disabled { opacity: 0.6; cursor: progress; }
@@ -365,9 +364,9 @@
             position: relative; display: flex; flex-direction: column;
             background: var(--card); border-radius: 24px; overflow: hidden; cursor: pointer;
             box-shadow: var(--shadow-card);
-            transition: transform 0.9s var(--ease-out), box-shadow 0.9s var(--ease-out);
+            transition: transform 0.9s var(--ease-out);
         }
-        .product-card:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(0,0,0,0.05), 0 28px 50px -24px var(--shadow); }
+        .product-card:hover { transform: translateY(-4px); } }
 
         .card-body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
         .product-title { font-weight: 600; font-size: 1.2rem; letter-spacing: -0.025em; line-height: 1.2; }
@@ -385,9 +384,8 @@
             background: var(--surface-2);
         }
         .media::before {
-            content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none;
-            background: linear-gradient(110deg, transparent 30%, rgba(128, 128, 140, 0.12) 50%, transparent 70%) var(--surface-2);
-            background-size: 250% 100%;
+            content: ''; position: absolute; top: 0; bottom: 0; left: -100%; width: 100%; z-index: 5; pointer-events: none;
+            background: linear-gradient(110deg, transparent 30%, rgba(128, 128, 140, 0.12) 50%, transparent 70%);
             transition: opacity 0.8s var(--ease);
         }
         .media:not(.is-ready)::before { animation: shimmer 1.6s linear infinite; }
@@ -398,6 +396,7 @@
             border-radius: 18px; overflow: hidden; background: var(--card);
             box-shadow: 0 16px 34px -18px var(--shadow);
             pointer-events: none; cursor: pointer;
+            will-change: transform, opacity;
             transform: translateX(var(--x, 0)) scale(var(--s, 1));
             opacity: var(--op, 0);
             transition: transform 1s var(--ease-out), opacity 1s var(--ease-out);
@@ -466,7 +465,7 @@
         /* Background dims in smoothly when a sheet opens */
         dialog::backdrop {
             background: rgba(0, 0, 0, 0);
-            transition: background-color 0.7s var(--ease), backdrop-filter 0.7s var(--ease), -webkit-backdrop-filter 0.7s var(--ease);
+            transition: background-color 0.7s var(--ease);
         }
         dialog[open]::backdrop {
             background: var(--veil);
@@ -752,7 +751,6 @@
             transition: transform 0.35s var(--ease);
         }
         #submit-btn.is-holding .hold-fill { transform: scaleX(1); transition: transform 3s linear; }
-        #submit-btn.is-holding { filter: brightness(1.15); }
         .hold-hint { margin-top: 10px; text-align: center; color: var(--muted); font-size: 0.85rem; }
 
         .sent-overlay {
@@ -790,6 +788,7 @@
         .sent-confetti { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
         .bit {
             position: absolute; top: -30px; width: 10px; height: 15px; border-radius: 2px;
+            will-change: transform, opacity;
             background: var(--c); opacity: 0;
             animation: fall var(--dur) cubic-bezier(0.25, 0.5, 0.5, 1) var(--d) forwards;
         }
@@ -812,18 +811,18 @@
         .forest.is-on { opacity: 1; pointer-events: auto; }
         .tree {
             position: absolute; bottom: -8%; left: var(--left); width: 70px; height: var(--h);
-            transform-origin: 50% 100%; transform: scale(0.04); opacity: 0;
+            transform-origin: 50% 100%; transform: scale(0.04); opacity: 0; will-change: transform, opacity;
         }
         .tree svg { width: 100%; height: 100%; display: block; fill: #1f3a28; }
         .forest.is-on .tree { animation: flyTree 2.2s cubic-bezier(0.55, 0, 0.9, 0.5) var(--delay) forwards; }
         @keyframes flyTree {
             0% { transform: scale(0.04); opacity: 0; }
             12% { opacity: 1; }
-            100% { transform: scale(10); opacity: 0; }
+            100% { transform: scale(6); opacity: 0; }
         }
         .fleaf {
             position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
-            border-radius: 0 90% 0 90%; background: var(--c); opacity: 0;
+            border-radius: 0 90% 0 90%; background: var(--c); opacity: 0; will-change: transform, opacity;
         }
         .forest.is-on .fleaf { animation: leafSwirl 1.9s ease-out var(--d) forwards; }
         @keyframes leafSwirl {
@@ -1216,7 +1215,7 @@
     /* Ink spread: an irregular blot grows out from the switch, same motion in both modes */
     function inkFrames(cx, cy, radius) {
         const maxR = radius * 1.6;
-        const N = 64;
+        const N = 48;
         const steps = 14;
         const frames = [];
         for (let s = 0; s <= steps; s++) {
